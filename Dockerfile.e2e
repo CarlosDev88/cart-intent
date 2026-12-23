@@ -1,0 +1,7 @@
+FROM cart-intent-node:dev
+
+WORKDIR /app
+
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+
+RUN corepack pnpm dlx playwright@1.66.1 install --with-deps chromium

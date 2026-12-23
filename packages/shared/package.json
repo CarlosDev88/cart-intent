@@ -1,0 +1,30 @@
+{
+    "name": "@cart-intent/shared",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Shared schemas, types and validation",
+    "type": "module",
+    "author": "Carlos Rueda",
+    "engines": {
+        "node": ">=22 <23"
+    },
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        }
+    },
+    "scripts": {
+        "build": "tsc",
+        "dev": "tsc --watch",
+        "typecheck": "tsc --noEmit"
+    },
+    "dependencies": {
+        "zod": "^4.0.0"
+    },
+    "devDependencies": {
+        "typescript": "~6.0.3"
+    }
+}

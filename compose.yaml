@@ -1,0 +1,92 @@
+x-node-service: &node-service
+  image: cart-intent-node:dev
+  build:
+    context: .
+    dockerfile: Dockerfile
+  working_dir: /app
+  volumes:
+    - .:/app
+    - root_node_modules:/app/node_modules
+    - web_node_modules:/app/apps/web/node_modules
+    - api_node_modules:/app/apps/api/node_modules
+    - shared_node_modules:/app/packages/shared/node_modules
+    - pnpm_store:/pnpm/store
+
+services:
+  install:
+    <<: *node-service
+    command: >
+      sh -c "corepack pnpm --store-dir /pnpm/store install --frozen-lockfile &&
+      corepack pnpm --filter @cart-intent/shared build"
+
+  migrate:
+    <<: *node-service
+    environment:
+      DATABASE_URL: postgresql://cartintent:cartintent_dev@db:5432/cartintent?schema=public
+    depends_on:
+      install:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+    command: corepack pnpm --filter @cart-intent/api exec prisma migrate deploy
+
+  web:
+    <<: *node-service
+    ports:
+      - "5173:5173"
+    depends_on:
+      install:
+        condition: service_completed_successfully
+    command: corepack pnpm --filter @cart-intent/web dev --host 0.0.0.0
+
+  api:
+    <<: *node-service
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://cartintent:cartintent_dev@db:5432/cartintent?schema=public
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: corepack pnpm --filter @cart-intent/api dev
+
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: cartintent
+      POSTGRES_PASSWORD: cartintent_dev
+      POSTGRES_DB: cartintent
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cartintent -d cartintent"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  e2e:
+    <<: *node-service
+    image: cart-intent-e2e:dev
+    build:
+      context: .
+      dockerfile: Dockerfile.e2e
+    profiles:
+      - test
+    ipc: host
+    init: true
+    environment:
+      E2E_BASE_URL: http://web:5173
+    depends_on:
+      web:
+        condition: service_started
+      api:
+        condition: service_started
+    command: node scripts/run-e2e.mjs
+
+volumes:
+  root_node_modules:
+  web_node_modules:
+  api_node_modules:
+  shared_node_modules:
+  pnpm_store:
+  postgres_data:

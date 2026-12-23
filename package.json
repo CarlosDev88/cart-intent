@@ -1,0 +1,24 @@
+{
+  "name": "cart-intent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Contextual Product Recommendation Engine",
+  "author": "Carlos Rueda",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "packageManager": "pnpm@10.34.10+sha512.d3f54fd81d194586d220d5aeb3989e627aa3cd0ad8a26162bae2a4a6e0a4178d5e99056d8d33f63034b0633da942c7f59f843baba3716a9837a826c9aaa01e4a",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm --filter @cart-intent/web test && pnpm --filter @cart-intent/api test",
+    "test:e2e": "node scripts/run-e2e.mjs",
+    "lint": "pnpm --filter @cart-intent/web lint",
+    "typecheck": "pnpm --filter @cart-intent/shared exec tsc --noEmit && pnpm --filter @cart-intent/web exec tsc -b && pnpm --filter @cart-intent/api exec tsc --noEmit",
+    "check": "pnpm build && pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8"
+  }
+}

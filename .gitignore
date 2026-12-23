@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Prisma generated client
+apps/api/src/generated/
+
+# Testing and coverage
+coverage/
+playwright-report/
+test-results/
+playwright/.cache/
+.nyc_output/
+
+# Performance and security reports
+.lighthouseci/
+zap-report.html
+zap-report.json
+k6-results.json
+gitleaks-report.json
+
+# AI tooling
+.claude/
+.windsurf/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# IDE and editors
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+tmp/
+temp/
+.cache/
