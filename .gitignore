@@ -51,3 +51,5 @@ Desktop.ini
 tmp/
 temp/
 .cache/
+# Extracted catalog data
+/apps/api/scripts/catalog/data/

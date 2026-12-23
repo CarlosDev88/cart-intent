@@ -1,0 +1,9 @@
+model Brand {
+  id   String @id @default(uuid()) @db.Uuid
+  name String
+  slug String @unique
+
+  products Product[]
+
+  @@map("brands")
+}
