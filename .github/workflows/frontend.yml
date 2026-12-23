@@ -1,0 +1,208 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  quality:
+    name: Frontend Quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Prepare report directory
+        run: mkdir -p .ci-report/frontend
+
+      - name: Build Docker image and install dependencies
+        id: setup
+        run: |
+          docker compose build web
+          docker compose run --rm --no-deps -T install \
+            corepack pnpm --store-dir /pnpm/store install --frozen-lockfile
+
+      - name: Build shared package
+        id: shared
+        run: |
+          docker compose run --rm --no-deps -T web \
+            corepack pnpm --filter @cart-intent/shared build
+
+      - name: ESLint
+        id: lint
+        continue-on-error: true
+        run: |
+          docker compose run --rm --no-deps -T web \
+            corepack pnpm --filter @cart-intent/web lint
+
+      - name: TypeScript
+        id: typecheck
+        continue-on-error: true
+        run: |
+          docker compose run --rm --no-deps -T web \
+            corepack pnpm --filter @cart-intent/web exec tsc -b
+
+      - name: Vitest
+        id: tests
+        continue-on-error: true
+        run: |
+          docker compose run --rm --no-deps -T web \
+            corepack pnpm --filter @cart-intent/web exec vitest run \
+              --reporter=default \
+              --reporter=json \
+              --reporter=junit \
+              --outputFile.json=/app/.ci-report/frontend/vitest.json \
+              --outputFile.junit=/app/.ci-report/frontend/vitest.xml
+
+      - name: Production build
+        id: build
+        continue-on-error: true
+        run: |
+          docker compose run --rm --no-deps -T web \
+            corepack pnpm --filter @cart-intent/web build
+
+      - name: Generate CI report
+        id: report
+        if: always()
+        env:
+          CI_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          CI_CHECKS: >-
+            [
+              {
+                "name": "Docker and dependencies",
+                "status": "${{ steps.setup.outcome }}"
+              },
+              {
+                "name": "Shared package",
+                "status": "${{ steps.shared.outcome }}"
+              },
+              {
+                "name": "ESLint",
+                "status": "${{ steps.lint.outcome }}"
+              },
+              {
+                "name": "TypeScript",
+                "status": "${{ steps.typecheck.outcome }}"
+              },
+              {
+                "name": "Vitest",
+                "status": "${{ steps.tests.outcome }}",
+                "report": "vitest.json",
+                "format": "vitest"
+              },
+              {
+                "name": "Production build",
+                "status": "${{ steps.build.outcome }}"
+              }
+            ]
+
+        run: node scripts/ci-report.mjs frontend
+
+      - name: Upload CI report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ci-report-frontend
+          path: .ci-report/frontend/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Publish pull request report
+        if: >-
+          always() &&
+          steps.report.outcome == 'success' &&
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require("node:fs");
+            const marker = "<!-- ci-report:frontend -->";
+
+            const body = fs.readFileSync(
+              ".ci-report/frontend/report.md",
+              "utf8"
+            );
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+
+            const comments = await github.paginate(
+              github.rest.issues.listComments,
+              { owner, repo, issue_number, per_page: 100 }
+            );
+
+            const existing = comments.find(
+              comment =>
+                comment.user?.login === "github-actions[bot]" &&
+                comment.body?.startsWith(marker)
+            );
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body
+              });
+            }
+
+      - name: CI gate
+        if: always()
+        env:
+          OUTCOMES: >-
+            setup=${{ steps.setup.outcome }}
+            shared=${{ steps.shared.outcome }}
+            lint=${{ steps.lint.outcome }}
+            typecheck=${{ steps.typecheck.outcome }}
+            tests=${{ steps.tests.outcome }}
+            build=${{ steps.build.outcome }}
+        run: |
+          failed=0
+
+          for check in $OUTCOMES; do
+            name="${check%%=*}"
+            outcome="${check#*=}"
+
+            if [ "$outcome" != "success" ]; then
+              echo "::error title=CI gate::$name: $outcome"
+              failed=1
+            fi
+          done
+
+          exit "$failed"
+
+      - name: Cleanup Docker
+        if: always()
+        run: docker compose down -v --remove-orphans
