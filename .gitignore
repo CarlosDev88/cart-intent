@@ -22,16 +22,13 @@ test-results/
 playwright/.cache/
 .nyc_output/
 
+# CI reports
+.ci-report/
+
 # Performance and security reports
 .lighthouseci/
 zap-report.html
 zap-report.json
-k6-results.json
-gitleaks-report.json
-
-# AI tooling
-.claude/
-.windsurf/
 
 # Logs
 *.log

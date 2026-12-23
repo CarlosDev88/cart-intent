@@ -1,0 +1,209 @@
+name: E2E & Accessibility CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  quality:
+    name: E2E and Accessibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Prepare report directory
+        run: mkdir -p .ci-report/e2e
+
+      - name: Build application Docker image
+        id: application_image
+        run: docker compose build api
+
+      - name: Build Playwright Docker image
+        id: playwright_image
+        run: |
+          docker build \
+            -f Dockerfile.e2e \
+            -t cart-intent-e2e:dev .
+
+      - name: Start application
+        id: infrastructure
+        run: docker compose up -d --no-build web api
+
+      - name: Check application readiness
+        id: readiness
+        run: |
+          curl --fail --silent --show-error \
+            --retry 20 --retry-delay 2 \
+            --retry-all-errors --max-time 5 \
+            http://localhost:3000/health
+
+          curl --fail --silent --show-error \
+            --retry 20 --retry-delay 2 \
+            --retry-all-errors --max-time 5 \
+            http://localhost:5173/
+
+      - name: Playwright and axe accessibility
+        id: tests
+        continue-on-error: true
+        run: |
+          docker compose run --rm --no-deps -T \
+            -e CI=true \
+            -e PLAYWRIGHT_JSON_OUTPUT_FILE=/app/.ci-report/e2e/playwright.json \
+            -e PLAYWRIGHT_JUNIT_OUTPUT_FILE=/app/.ci-report/e2e/playwright.xml \
+            -e PLAYWRIGHT_HTML_OPEN=never \
+            e2e sh -c '
+              export E2E_BASE_URL=http://$(getent ahostsv4 web | head -n 1 | cut -d " " -f 1):5173
+              echo "E2E base URL: $E2E_BASE_URL"
+
+              corepack pnpm exec playwright test \
+                --reporter=list,html,json,junit
+            '
+
+      - name: Generate CI report
+        id: report
+        if: always()
+        env:
+          CI_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          CI_CHECKS: >-
+            [
+              {
+                "name": "Application Docker image",
+                "status": "${{ steps.application_image.outcome }}"
+              },
+              {
+                "name": "Playwright Docker image",
+                "status": "${{ steps.playwright_image.outcome }}"
+              },
+              {
+                "name": "Infrastructure startup",
+                "status": "${{ steps.infrastructure.outcome }}"
+              },
+              {
+                "name": "Application readiness",
+                "status": "${{ steps.readiness.outcome }}"
+              },
+              {
+                "name": "Playwright and accessibility",
+                "status": "${{ steps.tests.outcome }}",
+                "report": "playwright.json",
+                "format": "playwright"
+              }
+            ]
+
+        run: node scripts/ci-report.mjs e2e
+
+      - name: Upload CI report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ci-report-e2e
+          path: |
+            .ci-report/e2e/
+            playwright-report/
+            test-results/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Publish pull request report
+        if: >-
+          always() &&
+          steps.report.outcome == 'success' &&
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require("node:fs");
+            const marker = "<!-- ci-report:e2e -->";
+
+            const body = fs.readFileSync(
+              ".ci-report/e2e/report.md",
+              "utf8"
+            );
+
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+
+            const comments = await github.paginate(
+              github.rest.issues.listComments,
+              { owner, repo, issue_number, per_page: 100 }
+            );
+
+            const existing = comments.find(
+              comment =>
+                comment.user?.login === "github-actions[bot]" &&
+                comment.body?.startsWith(marker)
+            );
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body
+              });
+            }
+
+      - name: CI gate
+        if: always()
+        env:
+          OUTCOMES: >-
+            application_image=${{ steps.application_image.outcome }}
+            playwright_image=${{ steps.playwright_image.outcome }}
+            infrastructure=${{ steps.infrastructure.outcome }}
+            readiness=${{ steps.readiness.outcome }}
+            tests=${{ steps.tests.outcome }}
+        run: |
+          failed=0
+
+          for check in $OUTCOMES; do
+            name="${check%%=*}"
+            outcome="${check#*=}"
+
+            if [ "$outcome" != "success" ]; then
+              echo "::error title=CI gate::$name: $outcome"
+              failed=1
+            fi
+          done
+
+          exit "$failed"
+
+      - name: Docker logs
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Cleanup Docker
+        if: always()
+        run: docker compose down -v --remove-orphans
