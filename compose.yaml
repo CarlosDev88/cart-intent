@@ -28,7 +28,19 @@ services:
         condition: service_completed_successfully
       db:
         condition: service_healthy
-    command: corepack pnpm --filter @cart-intent/api exec prisma migrate deploy
+    command: >
+      sh -c "corepack pnpm --filter @cart-intent/api exec prisma migrate deploy &&
+      corepack pnpm --filter @cart-intent/api exec prisma generate"
+
+  seed:
+    <<: *node-service
+    environment:
+      DATABASE_URL: postgresql://cartintent:cartintent_dev@db:5432/cartintent?schema=public
+      CATALOG_SEED_MODE: ${CATALOG_SEED_MODE:-auto}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command: corepack pnpm --filter @cart-intent/api exec tsx scripts/catalog/initialize-catalog.ts
 
   web:
     <<: *node-service
@@ -46,7 +58,7 @@ services:
     environment:
       DATABASE_URL: postgresql://cartintent:cartintent_dev@db:5432/cartintent?schema=public
     depends_on:
-      migrate:
+      seed:
         condition: service_completed_successfully
     command: corepack pnpm --filter @cart-intent/api dev
 

@@ -1,0 +1,22 @@
+enum FacetType {
+  CHECKBOX
+  RANGE
+  CATEGORY
+}
+
+enum FacetScope {
+  PRODUCT
+  SKU
+}
+
+model FacetDefinition {
+  id           String     @id @default(uuid()) @db.Uuid
+  key          String     @unique
+  label        String
+  type         FacetType
+  scope        FacetScope
+  sortOrder    Int        @default(0) @map("sort_order")
+  isFilterable Boolean    @default(true) @map("is_filterable")
+
+  @@map("facet_definitions")
+}

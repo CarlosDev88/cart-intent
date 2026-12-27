@@ -1,0 +1,30 @@
+enum CatalogSource {
+  D1
+  JUMBO
+}
+
+model Product {
+  id             String        @id @default(uuid()) @db.Uuid
+  externalId     String        @map("external_id")
+  source         CatalogSource
+  name           String
+  slug           String        @unique
+  description    String?       @db.Text
+  reference      String?
+  brandId        String?       @map("brand_id") @db.Uuid
+  categoryId     String        @map("category_id") @db.Uuid
+  specifications Json          @default("{}") @db.JsonB
+  isActive       Boolean       @default(true) @map("is_active")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  brand    Brand?   @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  skus     SKU[]
+
+  @@unique([source, externalId])
+  @@index([brandId])
+  @@index([categoryId])
+  @@index([isActive])
+  @@map("products")
+}
