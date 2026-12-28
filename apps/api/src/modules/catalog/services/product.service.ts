@@ -21,7 +21,7 @@ import {
 // en el esquema esta compartido entre backend y frontend
 // devuelve al front únicamente los campos necesarios para pintar la tarjeta.
 
-function toProductSummary(
+export function toProductSummary(
     product: ProductSummaryRecord,
 ): ProductSummary {
     const availableSkus = product.skus.filter(

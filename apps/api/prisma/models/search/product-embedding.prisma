@@ -1,0 +1,14 @@
+/// tabla que guarda los vectores de los prodcutos de la base de datos
+
+model ProductEmbedding {
+  productId   String                     @map("product_id") @db.Uuid
+  modelId     String                     @map("model_id")
+  contentHash String                     @map("content_hash") @db.VarChar(64)
+  embedding   Unsupported("vector(384)")
+  updatedAt   DateTime                   @default(now()) @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([productId, modelId])
+  @@map("product_embeddings")
+}

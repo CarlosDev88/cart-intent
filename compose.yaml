@@ -42,6 +42,32 @@ services:
         condition: service_completed_successfully
     command: corepack pnpm --filter @cart-intent/api exec tsx scripts/catalog/initialize-catalog.ts
 
+  embeddings:
+    <<: *node-service
+    environment:
+      DATABASE_URL: postgresql://cartintent:cartintent_dev@db:5432/cartintent?schema=public
+      EMBEDDING_INIT_MODE: ${EMBEDDING_INIT_MODE:-auto}
+      EMBEDDING_CACHE_DIR: /pnpm/store/cart-intent-models
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    command:
+      - sh
+      - -c
+      - |
+        case "$$EMBEDDING_INIT_MODE" in
+          auto)
+            corepack pnpm --filter @cart-intent/api embeddings:generate
+            ;;
+          skip)
+            echo "Skipping embedding generation"
+            ;;
+          *)
+            echo "Invalid EMBEDDING_INIT_MODE"
+            exit 1
+            ;;
+        esac
+
   web:
     <<: *node-service
     ports:
@@ -57,8 +83,9 @@ services:
       - "3000:3000"
     environment:
       DATABASE_URL: postgresql://cartintent:cartintent_dev@db:5432/cartintent?schema=public
+      EMBEDDING_CACHE_DIR: /pnpm/store/cart-intent-models
     depends_on:
-      seed:
+      embeddings:
         condition: service_completed_successfully
     command: corepack pnpm --filter @cart-intent/api dev
 

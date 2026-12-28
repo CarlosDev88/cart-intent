@@ -5,6 +5,7 @@ import express from "express";
 import { healthSchema } from "@cart-intent/shared";
 import { productRouter } from "./modules/catalog/routes/product.routes.js";
 import { errorHandler } from "./infrastructure/http/error.middleware.js";
+import { searchRouter } from "./modules/search/routes/search.routes.js";
 
 export const app = express();
 
@@ -22,6 +23,9 @@ app.get("/health", (_req, res) => {
 // Registramos los endpoints del catálogo.
 app.use("/api/products", productRouter);
 
+// busqueda de productos
+app.use("/api/search", searchRouter);
+
 //rutas inexistentes.
 app.use((_req, res) => {
     res.status(404).json({
@@ -31,6 +35,8 @@ app.use((_req, res) => {
         },
     });
 });
+
+
 
 // El middleware de errores ojo se registra al final 
 app.use(errorHandler);

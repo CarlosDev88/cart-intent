@@ -10,3 +10,5 @@ export type HealthResponse = z.infer<typeof healthSchema>;
 export * from "./catalog/sku.schema.js";
 export * from "./catalog/product.schema.js";
 export * from "./catalog/product-list.schema.js";
+export * from "./search/search-query.schema.js";
+export * from "./search/search-response.schema.js";
