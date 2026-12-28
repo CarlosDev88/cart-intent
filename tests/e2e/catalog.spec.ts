@@ -39,13 +39,14 @@ test.describe("Product catalog", () => {
         ).toBeVisible();
 
         // Navegamos al detalle de un producto.
+        const productName = await grid.getByRole("link").first().getByRole("heading").innerText();
         await grid.getByRole("link").first().click();
 
         await expect(page).toHaveURL(/\/producto\/[a-f0-9-]+$/);
 
         await expect(
             page.getByRole("heading", {
-                name: "Detalle del producto",
+                name: productName, level: 1,
             }),
         ).toBeVisible();
     });

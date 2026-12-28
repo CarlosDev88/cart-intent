@@ -634,6 +634,7 @@ test.describe("Catalog toolbar", () => {
 
             expect(href).toBeTruthy();
 
+            const productName = await link.getByRole("heading").innerText();
             await link.click();
 
             await expect.poll(() =>
@@ -642,7 +643,7 @@ test.describe("Catalog toolbar", () => {
 
             await expect(
                 page.getByRole("heading", {
-                    name: "Detalle del producto",
+                    name: productName, level: 1,
                 }),
             ).toBeVisible();
 
@@ -663,3 +664,4 @@ test.describe("Catalog toolbar", () => {
         });
     }
 });
+
