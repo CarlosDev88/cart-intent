@@ -1,0 +1,8 @@
+.option {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    min-width: 0;
+    font-size: var(--font-size-base);
+    overflow-wrap: anywhere;
+}

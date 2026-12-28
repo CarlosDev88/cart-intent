@@ -1,0 +1,119 @@
+.filter {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-1);
+}
+
+/* Superponemos los dos controles nativos. */
+
+.slider {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: var(--control-min-height);
+}
+
+.slider > div {
+    grid-area: 1 / 1;
+    min-width: 0;
+}
+
+/* Pista compartida */
+
+.track {
+    position: absolute;
+    inset-inline: 10px;
+    height: 5px;
+    border-radius: var(--radius-pill);
+    background: var(--color-border);
+    pointer-events: none;
+}
+
+.activeTrack {
+    position: absolute;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-primary);
+}
+
+/* Controles deslizantes */
+
+.slider .sliderInput {
+    position: relative;
+    appearance: none;
+    background: transparent;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Chromium y Safari */
+
+.sliderInput::-webkit-slider-runnable-track {
+    height: 5px;
+    background: transparent;
+}
+
+.sliderInput::-webkit-slider-thumb {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -8.5px;
+    border: 2px solid var(--color-background);
+    border-radius: 50%;
+    background: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary);
+    pointer-events: auto;
+    cursor: grab;
+}
+
+/* Firefox */
+
+.sliderInput::-moz-range-track {
+    height: 5px;
+    background: transparent;
+}
+
+.sliderInput::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--color-background);
+    border-radius: 50%;
+    background: var(--color-primary);
+    pointer-events: auto;
+    cursor: grab;
+}
+
+.slider .sliderInput:focus-visible {
+    z-index: 2;
+}
+
+/* Valores y campos numéricos */
+
+.limits {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+.fields > div {
+    min-width: 0;
+}
+
+.fields input {
+    width: 100%;
+    min-width: 0;
+}
+
+.error {
+    color: var(--color-error);
+    font-size: var(--font-size-sm);
+}

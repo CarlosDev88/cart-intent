@@ -121,6 +121,7 @@ describe("Product listing page", () => {
         expect(getProducts).toHaveBeenCalledWith(
             3,
             expect.anything(),
+            expect.any(Object),
         );
     });
 
@@ -246,3 +247,4 @@ describe("Product listing page", () => {
         ).toBeInTheDocument();
     });
 });
+

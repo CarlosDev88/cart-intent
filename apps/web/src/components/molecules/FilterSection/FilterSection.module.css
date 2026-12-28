@@ -1,0 +1,33 @@
+.section {
+    border-bottom: 1px solid var(--color-border);
+    padding-block: var(--space-2);
+}
+
+.title {
+    min-height: var(--control-min-height);
+    padding-block: var(--space-3);
+    color: var(--color-text);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-bold);
+    cursor: pointer;
+}
+
+.title::marker {
+    color: var(--color-text);
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-1);
+}
+
+.scrollable {
+    max-height: 240px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color:
+        var(--color-border-strong)
+        transparent;
+}
