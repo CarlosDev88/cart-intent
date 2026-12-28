@@ -40,10 +40,10 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
-    
     command: >
       sh -c "corepack pnpm --filter @cart-intent/api exec tsx scripts/catalog/initialize-catalog.ts &&
-      corepack pnpm --filter @cart-intent/api exec tsx scripts/filters/initialize-filter-definitions.ts"
+      corepack pnpm --filter @cart-intent/api exec tsx scripts/filters/initialize-filter-definitions.ts &&
+      corepack pnpm --filter @cart-intent/api exec tsx scripts/recommendations/initialize-shopping-intents.ts"
 
   embeddings:
     <<: *node-service
@@ -60,7 +60,8 @@ services:
       - |
         case "$$EMBEDDING_INIT_MODE" in
           auto)
-            corepack pnpm --filter @cart-intent/api embeddings:generate
+            corepack pnpm --filter @cart-intent/api embeddings:generate &&
+            corepack pnpm --filter @cart-intent/api exec tsx scripts/recommendations/generate-intent-embeddings.ts
             ;;
           skip)
             echo "Skipping embedding generation"

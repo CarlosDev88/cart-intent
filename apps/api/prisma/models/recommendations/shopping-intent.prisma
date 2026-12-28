@@ -1,0 +1,17 @@
+// Representa una actividad o intención de compra
+// que podemos identificar a partir del contexto del carrito.
+
+model ShoppingIntent {
+  id          String   @id @default(uuid()) @db.Uuid
+  key         String   @unique
+  name        String
+  description String   @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  products   IntentProduct[]
+  embeddings ShoppingIntentEmbedding[]
+
+  @@map("shopping_intents")
+}
