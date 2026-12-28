@@ -5,11 +5,11 @@ import type {
 
 import { writeFilterParams } from "../utils/filterParams";
 
-// Cada combinación de página, filtros y ordenamiento
-// tiene su propia entrada independiente en la caché.
+// Separamos la caché de los listados y los detalles.
 //
-// El tipo de vista no forma parte de la clave porque
-// únicamente modifica la presentación de los productos.
+// Cada producto tiene su propia entrada independiente.
+// Esto evita reutilizar información de otro producto
+// cuando el usuario navega entre distintas PDP.
 
 export const catalogKeys = {
     all: ["catalog"] as const,
@@ -26,5 +26,11 @@ export const catalogKeys = {
             filters: writeFilterParams(filters).toString(),
             sort,
         },
+    ] as const,
+
+    detail: (id: string) => [
+        "catalog",
+        "product",
+        id,
     ] as const,
 };

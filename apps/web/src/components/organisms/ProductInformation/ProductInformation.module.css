@@ -1,0 +1,88 @@
+.information {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.brand,
+.reference,
+.unit {
+    margin: 0;
+    color: var(--color-text-secondary);
+}
+
+.brand {
+    font-size: var(--font-size-base);
+    text-transform: uppercase;
+}
+
+.information h1 {
+    margin: 0;
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
+}
+
+.reference,
+.unit {
+    font-size: var(--font-size-sm);
+}
+
+.commercial {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--color-border);
+}
+
+.prices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.prices .currentPrice {
+    font-size: 32px;
+    font-weight: var(--font-weight-bold);
+}
+
+.available {
+    color: var(--color-brand);
+    font-weight: var(--font-weight-medium);
+}
+
+.unavailable {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-medium);
+}
+
+.purchase {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+
+    margin-top: var(--space-4);
+}
+
+.purchase > button {
+    flex: 1;
+    min-height: var(--control-min-height);
+    border-radius: var(--radius-xl);
+}
+
+@media (max-width: 599px) {
+    .purchase {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+@media (min-width: 768px) {
+    .information h1 {
+        font-size: 30px;
+    }
+}

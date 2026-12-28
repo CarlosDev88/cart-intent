@@ -1,3 +1,6 @@
+import { vi as detailRouteVi } from "vitest";
+import { catalogService as detailCatalogService } from "../services/catalog.service";
+import { createProductDetail as createRouteProductDetail } from "../test/fixtures/product-detail.fixture";
 import {
     afterEach,
     beforeEach,
@@ -83,16 +86,25 @@ describe("Application router", () => {
         ).toBeInTheDocument();
     });
 
-    it("renders the product detail route", () => {
-        renderRoute(
-            "/producto/11111111-1111-4111-8111-111111111111",
-        );
+    it("renders the product detail route", async () => {
+        const detail = createRouteProductDetail();
 
-        expect(
-            screen.getByRole("heading", {
-                name: "Detalle del producto",
-            }),
-        ).toBeInTheDocument();
+        const spy = detailRouteVi
+            .spyOn(detailCatalogService, "getProductById")
+            .mockResolvedValue(detail);
+
+        try {
+            renderRoute(`/producto/${detail.id}`);
+
+            expect(
+                await screen.findByRole("heading", {
+                    name: detail.name,
+                    level: 1,
+                }),
+            ).toBeInTheDocument();
+        } finally {
+            spy.mockRestore();
+        }
     });
 
     it("renders the not found page for unknown routes", () => {
@@ -124,6 +136,16 @@ describe("Application router", () => {
     });
 
     it("navigates from a product card to the detail page", async () => {
+        const detail = createRouteProductDetail();
+
+        const spy = detailRouteVi
+            .spyOn(detailCatalogService, "getProductById")
+            .mockImplementation(async (id) => ({
+                ...detail,
+                id,
+            }));
+
+        try {
         const user = userEvent.setup();
 
         renderRoute("/");
@@ -135,9 +157,14 @@ describe("Application router", () => {
         );
 
         expect(
-            screen.getByRole("heading", {
-                name: "Detalle del producto",
+            await screen.findByRole("heading", {
+                name: detail.name,
             }),
         ).toBeInTheDocument();
+        } finally {
+            spy.mockRestore();
+        }
     });
 });
+
+

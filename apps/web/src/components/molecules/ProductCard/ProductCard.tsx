@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import type { ProductSummary } from "@cart-intent/shared";
 import type { CatalogView } from "../../../hooks/useCatalogToolbar";
@@ -28,6 +28,13 @@ export function ProductCard({
     product,
     view = "grid",
 }: ProductCardProps) {
+    const location = useLocation();
+
+    const catalogReturnTo =
+        location.pathname === "/" ||
+            location.pathname === "/s"
+            ? `${location.pathname}${location.search}`
+            : undefined;
     return (
         <article
             className={[
@@ -37,6 +44,11 @@ export function ProductCard({
         >
             <Link
                 to={`/producto/${product.id}`}
+                state={
+                    catalogReturnTo
+                        ? { catalogReturnTo }
+                        : undefined
+                }
                 className={styles.link}
             >
                 <ProductImage

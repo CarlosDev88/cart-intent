@@ -1,6 +1,8 @@
 import {
     productListResponseSchema,
+    productDetailSchema,
     type ProductListResponse,
+    type ProductDetail,
     type FilterQuery,
     type ProductSort,
 } from "@cart-intent/shared";
@@ -8,11 +10,8 @@ import {
 import { apiClient } from "./api-client";
 import { writeFilterParams } from "../utils/filterParams";
 
-// Consulta el catálogo utilizando paginación,
-// filtros y ordenamiento.
-//
-// Valida la respuesta mediante el esquema compartido
-// y permite cancelar solicitudes que ya no son necesarias.
+// Centraliza las consultas del catálogo y del detalle.
+// Las respuestas se validan mediante los esquemas compartidos.
 
 export const catalogService = {
 
@@ -29,9 +28,6 @@ export const catalogService = {
             }),
         );
 
-        // El backend utiliza el orden predeterminado
-        // cuando no se envía este parámetro.
-
         if (sort !== "default") {
             params.set("sort", sort);
         }
@@ -39,6 +35,20 @@ export const catalogService = {
         return apiClient.get(
             `/products?${params.toString()}`,
             productListResponseSchema,
+            signal,
+        );
+    },
+
+    // Recupera el detalle completo del producto,
+    // incluyendo sus SKU, imágenes y especificaciones.
+
+    getProductById(
+        id: string,
+        signal?: AbortSignal,
+    ): Promise<ProductDetail> {
+        return apiClient.get(
+            `/products/${encodeURIComponent(id)}`,
+            productDetailSchema,
             signal,
         );
     },
