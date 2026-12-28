@@ -51,6 +51,8 @@ jobs:
 
       - name: Start application
         id: infrastructure
+        env:
+          CATALOG_SEED_MODE: fallback
         run: docker compose up -d --no-build web api
 
       - name: Check application readiness

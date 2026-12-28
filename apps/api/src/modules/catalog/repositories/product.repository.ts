@@ -113,4 +113,14 @@ export const productRepository = {
             select: productDetailSelect,
         });
     },
+
+    findByIds(ids: string[]) {
+        return prisma.product.findMany({
+            where: {
+                id: { in: ids },
+                isActive: true,
+            },
+            select: productSummarySelect,
+        });
+    },
 };

@@ -18,9 +18,10 @@ model Product {
   createdAt      DateTime      @default(now()) @map("created_at")
   updatedAt      DateTime      @updatedAt @map("updated_at")
 
-  brand    Brand?   @relation(fields: [brandId], references: [id], onDelete: SetNull)
-  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  skus     SKU[]
+  brand             Brand?             @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  category          Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  skus              SKU[]
+  productEmbeddings ProductEmbedding[]
 
   @@unique([source, externalId])
   @@index([brandId])
