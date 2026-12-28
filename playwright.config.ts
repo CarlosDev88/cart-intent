@@ -22,11 +22,42 @@ export default defineConfig({
     projects: [
         {
             name: "chromium",
-            use: { ...devices["Desktop Chrome"] },
+            use: {
+                ...devices["Desktop Chrome"],
+                viewport: {
+                    width: 1440,
+                    height: 900,
+                },
+            },
+        },
+        {
+            name: "tablet",
+            use: {
+                ...devices["Pixel 7"],
+                browserName: "chromium",
+                viewport: {
+                    width: 820,
+                    height: 1180,
+                },
+                screen: {
+                    width: 820,
+                    height: 1180,
+                },
+            },
         },
         {
             name: "mobile",
-            use: { ...devices["Pixel 7"] },
+            use: {
+                ...devices["Pixel 7"],
+                viewport: {
+                    width: 375,
+                    height: 667,
+                },
+                screen: {
+                    width: 375,
+                    height: 667,
+                },
+            },
         },
     ],
 });

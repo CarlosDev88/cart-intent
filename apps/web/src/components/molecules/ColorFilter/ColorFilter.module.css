@@ -1,0 +1,19 @@
+.colors {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.color {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.swatch {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 50%;
+}

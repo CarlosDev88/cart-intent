@@ -1,16 +1,33 @@
-import { useQuery } from "@tanstack/react-query";
+import {
+    useQuery,
+    keepPreviousData,
+} from "@tanstack/react-query";
+
+import type { FilterQuery } from "@cart-intent/shared";
 
 import { catalogService } from "../services/catalog.service";
 import { catalogKeys } from "../queries/catalog.keys";
 
-// Centraliza la consulta de productos y delega en React Query
-// la gestión de caché, carga, errores y cancelación de solicitudes.
+// Conservamos temporalmente las opciones de filtros anteriores
+// mientras se resuelve la siguiente consulta.
+//
+// La PLP mostrará un estado de carga en lugar de presentar
+// productos correspondientes a una selección anterior.
 
-export function useProducts(page: number) {
+export function useProducts(
+    page: number,
+    filters: FilterQuery = {},
+) {
     return useQuery({
-        queryKey: catalogKeys.list(page),
+        queryKey: catalogKeys.list(page, filters),
 
         queryFn: ({ signal }) =>
-            catalogService.getProducts(page, signal),
+            catalogService.getProducts(
+                page,
+                signal,
+                filters,
+            ),
+
+        placeholderData: keepPreviousData,
     });
 }
