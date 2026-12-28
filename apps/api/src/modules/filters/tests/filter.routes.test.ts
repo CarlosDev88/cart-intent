@@ -95,7 +95,7 @@ describe("Filter API", () => {
                     sizeAttr: ["M"],
                     min: 20000,
                     max: 80000,
-                });
+                }, "default");
 
             expect(
                 productListResponseSchema.safeParse(
@@ -117,7 +117,7 @@ describe("Filter API", () => {
                 .toHaveBeenCalledWith(1, {
                     color: ["#000000", "#FFFFFF"],
                     sizeAttr: ["M", "L"],
-                });
+                }, "default");
         });
 
         it("removes duplicate filter values", async () => {
@@ -131,7 +131,7 @@ describe("Filter API", () => {
             expect(productService.getProducts)
                 .toHaveBeenCalledWith(1, {
                     brand: ["marca-a"],
-                });
+                }, "default");
         });
 
         it("returns the available filter options", async () => {

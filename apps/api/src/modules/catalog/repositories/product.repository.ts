@@ -2,7 +2,9 @@ import type { Prisma } from "../../../generated/prisma/client.js";
 import { prisma } from "../../../infrastructure/database/prisma.js";
 import { PRODUCT_PAGE_SIZE } from "@cart-intent/shared";
 
-// campos que queremos recuperar de PostgreSQL para el listado.
+// Campos necesarios para presentar las tarjetas de productos
+// en el listado del catálogo.
+
 const productSummarySelect = {
     id: true,
     name: true,
@@ -43,7 +45,33 @@ const productSummarySelect = {
     },
 } satisfies Prisma.ProductSelect;
 
-// campos de la pagina de detalle de producto reusando los campos de la consula anterior
+// Campos mínimos necesarios para ordenar los productos.
+//
+// Reutilizamos las condiciones y el orden de los SKU del
+// listado para mantener consistencia con el precio mostrado
+// en las tarjetas.
+//
+// Evitamos recuperar imágenes e información innecesaria.
+
+const productSortSelect = {
+    id: true,
+    name: true,
+
+    skus: {
+        ...productSummarySelect.skus,
+
+        select: {
+            id: true,
+            price: true,
+            stock: true,
+        },
+    },
+} satisfies Prisma.ProductSelect;
+
+// Campos necesarios para la página de detalle del producto.
+// Reutilizamos la selección del listado y agregamos
+// la información específica de la PDP.
+
 const productDetailSelect = {
     ...productSummarySelect,
 
@@ -67,12 +95,19 @@ export type ProductSummaryRecord = Prisma.ProductGetPayload<{
     select: typeof productSummarySelect;
 }>;
 
+export type ProductSortRecord = Prisma.ProductGetPayload<{
+    select: typeof productSortSelect;
+}>;
+
 export type ProductDetailRecord = Prisma.ProductGetPayload<{
     select: typeof productDetailSelect;
 }>;
 
 export const productRepository = {
-    // trae todos los productos activos de forma paginada de 20 en 20
+
+    // Recupera los productos activos de forma paginada,
+    // utilizando el tamaño de página definido en shared.
+
     async findAll(page: number) {
         const where = {
             isActive: true,
@@ -103,7 +138,9 @@ export const productRepository = {
         return { products, total };
     },
 
-    // busca un prodcuto por ID
+    // Recupera toda la información necesaria para la PDP
+    // mediante el identificador del producto.
+
     async findById(id: string): Promise<ProductDetailRecord | null> {
         return prisma.product.findFirst({
             where: {
@@ -114,6 +151,9 @@ export const productRepository = {
         });
     },
 
+    // Recupera la información comercial de los productos
+    // correspondientes a los identificadores recibidos.
+
     findByIds(ids: string[]) {
         return prisma.product.findMany({
             where: {
@@ -121,6 +161,22 @@ export const productRepository = {
                 isActive: true,
             },
             select: productSummarySelect,
+        });
+    },
+
+    // Recupera únicamente los datos necesarios para ordenar
+    // todos los productos que cumplen con los filtros.
+    //
+    // El ordenamiento se realizará en el servicio antes
+    // de aplicar la paginación.
+
+    findSortValues(ids: string[]): Promise<ProductSortRecord[]> {
+        return prisma.product.findMany({
+            where: {
+                id: { in: ids },
+                isActive: true,
+            },
+            select: productSortSelect,
         });
     },
 };

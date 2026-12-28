@@ -41,3 +41,39 @@ describe("Catalog query keys", () => {
         );
     });
 });
+
+describe("Catalog sorting query keys", () => {
+    it("creates independent cache keys for different sorting values", () => {
+        const keys = [
+            catalogKeys.list(1, {}, "default"),
+            catalogKeys.list(1, {}, "price-asc"),
+            catalogKeys.list(1, {}, "price-desc"),
+            catalogKeys.list(1, {}, "name-asc"),
+            catalogKeys.list(1, {}, "name-desc"),
+        ];
+
+        expect(new Set(keys.map((key) => JSON.stringify(key))).size)
+            .toBe(5);
+    });
+
+    it("normalizes the omitted default sorting value", () => {
+        expect(catalogKeys.list(1))
+            .toEqual(catalogKeys.list(1, {}, "default"));
+    });
+
+    it("combines normalized filters and sorting", () => {
+        expect(
+            catalogKeys.list(
+                2,
+                { brand: ["roa", "diana"] },
+                "price-asc",
+            ),
+        ).toEqual(
+            catalogKeys.list(
+                2,
+                { brand: ["diana", "roa"] },
+                "price-asc",
+            ),
+        );
+    });
+});

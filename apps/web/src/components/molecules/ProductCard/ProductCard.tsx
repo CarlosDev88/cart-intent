@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 
 import type { ProductSummary } from "@cart-intent/shared";
+import type { CatalogView } from "../../../hooks/useCatalogToolbar";
 
 import { ProductImage } from "../../atoms/ProductImage";
 import { Price } from "../../atoms/Price";
@@ -12,15 +13,28 @@ import styles from "./ProductCard.module.css";
 
 interface ProductCardProps {
     product: ProductSummary;
+    view?: CatalogView;
 }
 
 // Presenta la información comercial del producto.
-// Permite navegar al detalle y reserva una acción
-// independiente para agregar el producto al carrito.
+//
+// Reutiliza el mismo contenido para las vistas de cuadrícula
+// y listado, modificando únicamente su distribución visual.
+//
+// Mantiene independientes la navegación al detalle y la
+// acción de agregar el producto al carrito.
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({
+    product,
+    view = "grid",
+}: ProductCardProps) {
     return (
-        <article className={styles.card}>
+        <article
+            className={[
+                styles.card,
+                view === "list" ? styles.list : "",
+            ].filter(Boolean).join(" ")}
+        >
             <Link
                 to={`/producto/${product.id}`}
                 className={styles.link}
