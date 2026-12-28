@@ -1,15 +1,19 @@
 import { z } from "zod";
-import { productListQuerySchema } from "../catalog/product-list.schema.js";
+import { productListQuerySchema } from
+    "../catalog/product-list.schema.js";
 
-// Validamos el texto de búsqueda y reutilizamos
-// la configuración de paginación del catálogo.
+// Reutilizamos los filtros y la paginación del catálogo,
+// agregando el texto ingresado por el usuario.
 
-export const searchQuerySchema = productListQuerySchema.extend({
-    q: z.string()
-        .trim()
-        .min(1)
-        .max(200)
-        .transform((value) => value.replace(/\s+/g, " ")),
-});
+export const searchQuerySchema =
+    productListQuerySchema.safeExtend({
+        q: z.string()
+            .trim()
+            .min(1)
+            .max(200)
+            .transform(
+                (value) => value.replace(/\s+/g, " "),
+            ),
+    });
 
 export type SearchQuery = z.infer<typeof searchQuerySchema>;

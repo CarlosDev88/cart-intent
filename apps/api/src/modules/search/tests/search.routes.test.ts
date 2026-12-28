@@ -25,6 +25,7 @@ import { searchService } from "../services/search.service.js";
 
 const emptyResponse: SearchResponse = {
     products: [],
+    filters: [],
     total: 0,
     page: 1,
     pageSize: 20,

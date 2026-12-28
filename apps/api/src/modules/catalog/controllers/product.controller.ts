@@ -8,26 +8,52 @@ import {
 import { productService } from "../services/product.service.js";
 
 export const productController = {
-    // Valida la paginación, consulta el servicio
+    // Valida la paginación y los filtros recibidos
+    // en los parámetros de la URL, consulta el servicio
     // y devuelve los productos de la página solicitada.
-    // en el caso de no enviar una pagina en el esquema de ZOD se definio uno default que es 1
-    // si no se envia devuelve los prodcutos del 1-20
-    async getProducts(req: Request, res: Response): Promise<void> {
-        const result = productListQuerySchema.safeParse(req.query);
+    //
+    // En caso de no enviar una página, el esquema de Zod
+    // tiene un valor por defecto de 1, por lo que devuelve
+    // los primeros 20 productos que cumplen los filtros.
+
+    async getProducts(
+        req: Request,
+        res: Response,
+    ): Promise<void> {
+        const result = productListQuerySchema.safeParse(
+            req.query,
+        );
 
         if (!result.success) {
+            const invalidPage = result.error.issues.some(
+                (issue) => issue.path[0] === "page",
+            );
+
             res.status(400).json({
                 error: {
-                    code: "INVALID_PAGE",
-                    message: "Page must be an integer between 1 and 100000",
+                    code: invalidPage
+                        ? "INVALID_PAGE"
+                        : "INVALID_FILTERS",
+
+                    message: invalidPage
+                        ? "Page must be an integer between 1 and 100000"
+                        : result.error.issues[0]?.message
+                        ?? "Invalid filters",
                 },
             });
 
             return;
         }
 
+        // Separamos la página de los filtros para que
+        // el servicio pueda aplicar primero los filtros
+        // y después realizar la paginación.
+
+        const { page, ...filters } = result.data;
+
         const products = await productService.getProducts(
-            result.data.page,
+            page,
+            filters,
         );
 
         res.status(200).json(products);
@@ -35,6 +61,7 @@ export const productController = {
 
     // Valida el UUID recibido por parámetros y consulta
     // el servicio para obtener el detalle del producto.
+
     async getProductById(
         req: Request,
         res: Response,

@@ -13,19 +13,27 @@ import {
     type ProductDetailRecord,
 } from "../repositories/product.repository.js";
 
+import { filterService } from
+    "../../filters/services/filter.service.js";
+
 // Pruebas de integración de los endpoints del catálogo.
 // Validamos el listado, la paginación, la consulta por UUID
 // y el manejo de errores HTTP 400, 404 y 500.
+//
 // Utilizamos Supertest para simular peticiones HTTP y mocks
-// del repositorio para controlar las respuestas sin depender
-// de la base de datos real.
+// del repositorio y del servicio de filtros para controlar
+// las respuestas sin depender de la base de datos real.
 
-// Simulamos el repositorio para controlar las respuestas
-// sin depender del contenido real de PostgreSQL.
 vi.mock("../repositories/product.repository.js", () => ({
     productRepository: {
-        findAll: vi.fn(),
+        findByIds: vi.fn(),
         findById: vi.fn(),
+    },
+}));
+
+vi.mock("../../filters/services/filter.service.js", () => ({
+    filterService: {
+        resolve: vi.fn(),
     },
 }));
 
@@ -77,6 +85,40 @@ function createProduct(index: number): ProductDetailRecord {
     };
 }
 
+// Simulamos un catálogo de 500 productos y preparamos
+// los registros que corresponden a la página solicitada.
+
+function mockCatalogPage(page: number) {
+    const productIds = Array.from(
+        { length: 500 },
+        (_, index) => uuid(index + 1),
+    );
+
+    const from = (page - 1) * 20;
+    const ids = productIds.slice(from, from + 20);
+
+    const products = ids.map(
+        (_, index) => createProduct(from + index + 1),
+    );
+
+    vi.mocked(filterService.resolve).mockResolvedValue({
+        productIds,
+        total: productIds.length,
+        filters: [],
+        matchedSkuIds: new Map(
+            products.map((product) => [
+                product.id,
+                product.skus.map((sku) => sku.id),
+            ]),
+        ),
+    });
+
+    vi.mocked(productRepository.findByIds)
+        .mockResolvedValue(products);
+
+    return ids;
+}
+
 describe("Product API", () => {
     beforeEach(() => {
         vi.resetAllMocks();
@@ -84,19 +126,15 @@ describe("Product API", () => {
 
     describe("GET /api/products", () => {
         it("returns the first 20 products by default", async () => {
-            vi.mocked(productRepository.findAll).mockResolvedValue({
-                products: Array.from(
-                    { length: 20 },
-                    (_, index) => createProduct(index + 1),
-                ),
-                total: 500,
-            });
+            const ids = mockCatalogPage(1);
 
             const response = await request(app)
                 .get("/api/products")
                 .expect(200);
 
-            const data = productListResponseSchema.parse(response.body);
+            const data = productListResponseSchema.parse(
+                response.body,
+            );
 
             expect(data.products).toHaveLength(20);
             expect(data.page).toBe(1);
@@ -104,17 +142,19 @@ describe("Product API", () => {
             expect(data.total).toBe(500);
             expect(data.totalPages).toBe(25);
 
-            expect(productRepository.findAll).toHaveBeenCalledWith(1);
+            expect(filterService.resolve)
+                .toHaveBeenCalledWith({});
+
+            expect(productRepository.findByIds)
+                .toHaveBeenCalledWith(ids);
+
+            expect(
+                data.products.map((product) => product.id),
+            ).toEqual(ids);
         });
 
         it("returns the requested page", async () => {
-            vi.mocked(productRepository.findAll).mockResolvedValue({
-                products: Array.from(
-                    { length: 20 },
-                    (_, index) => createProduct(index + 21),
-                ),
-                total: 500,
-            });
+            const ids = mockCatalogPage(2);
 
             const response = await request(app)
                 .get("/api/products?page=2")
@@ -123,14 +163,20 @@ describe("Product API", () => {
             expect(response.body.page).toBe(2);
             expect(response.body.products).toHaveLength(20);
 
-            expect(productRepository.findAll).toHaveBeenCalledWith(2);
+            expect(productRepository.findByIds)
+                .toHaveBeenCalledWith(ids);
+
+            const data = productListResponseSchema.parse(
+                response.body,
+            );
+
+            expect(
+                data.products.map((product) => product.id),
+            ).toEqual(ids);
         });
 
         it("returns an empty list outside the available pages", async () => {
-            vi.mocked(productRepository.findAll).mockResolvedValue({
-                products: [],
-                total: 500,
-            });
+            mockCatalogPage(26);
 
             const response = await request(app)
                 .get("/api/products?page=26")
@@ -138,6 +184,9 @@ describe("Product API", () => {
 
             expect(response.body.products).toEqual([]);
             expect(response.body.totalPages).toBe(25);
+
+            expect(productRepository.findByIds)
+                .not.toHaveBeenCalled();
         });
 
         it.each(["0", "-1", "1.5", "abc", "100001", ""])(
@@ -147,9 +196,14 @@ describe("Product API", () => {
                     .get(`/api/products?page=${page}`)
                     .expect(400);
 
-                expect(response.body.error.code).toBe("INVALID_PAGE");
+                expect(response.body.error.code)
+                    .toBe("INVALID_PAGE");
 
-                expect(productRepository.findAll).not.toHaveBeenCalled();
+                expect(filterService.resolve)
+                    .not.toHaveBeenCalled();
+
+                expect(productRepository.findByIds)
+                    .not.toHaveBeenCalled();
             },
         );
 
@@ -158,7 +212,11 @@ describe("Product API", () => {
                 .get("/api/products?page=1&page=2")
                 .expect(400);
 
-            expect(productRepository.findAll).not.toHaveBeenCalled();
+            expect(filterService.resolve)
+                .not.toHaveBeenCalled();
+
+            expect(productRepository.findByIds)
+                .not.toHaveBeenCalled();
         });
     });
 
@@ -173,12 +231,15 @@ describe("Product API", () => {
                 .get(`/api/products/${product.id}`)
                 .expect(200);
 
-            const data = productDetailSchema.parse(response.body);
+            const data = productDetailSchema.parse(
+                response.body,
+            );
 
             expect(data.id).toBe(product.id);
             expect(data.skus).toHaveLength(1);
             expect(data.available).toBe(true);
-            expect(data.defaultSkuId).toBe(product.skus[0]!.id);
+            expect(data.defaultSkuId)
+                .toBe(product.skus[0]?.id);
             expect(data.price).toBe(20000);
         });
 
@@ -190,7 +251,8 @@ describe("Product API", () => {
             expect(response.body.error.code)
                 .toBe("INVALID_PRODUCT_ID");
 
-            expect(productRepository.findById).not.toHaveBeenCalled();
+            expect(productRepository.findById)
+                .not.toHaveBeenCalled();
         });
 
         it("returns 404 when the product does not exist", async () => {
@@ -217,16 +279,24 @@ describe("Product API", () => {
         });
 
         it("returns a controlled 500 response on repository failure", async () => {
-            vi.mocked(productRepository.findAll)
-                .mockRejectedValue(new Error("Database unavailable"));
+            const ids = mockCatalogPage(1);
 
-            const logger = vi.spyOn(console, "error")
+            vi.mocked(productRepository.findByIds)
+                .mockRejectedValue(
+                    new Error("Database unavailable"),
+                );
+
+            const logger = vi
+                .spyOn(console, "error")
                 .mockImplementation(() => { });
 
             try {
                 const response = await request(app)
                     .get("/api/products")
                     .expect(500);
+
+                expect(productRepository.findByIds)
+                    .toHaveBeenCalledWith(ids);
 
                 expect(response.body.error.code)
                     .toBe("INTERNAL_SERVER_ERROR");
