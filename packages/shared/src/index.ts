@@ -6,3 +6,7 @@ export const healthSchema = z.object({
 });
 
 export type HealthResponse = z.infer<typeof healthSchema>;
+
+export * from "./catalog/sku.schema.js";
+export * from "./catalog/product.schema.js";
+export * from "./catalog/product-list.schema.js";

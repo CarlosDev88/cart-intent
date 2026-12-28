@@ -61,6 +61,13 @@ jobs:
         run: |
           docker compose run --rm --no-deps -T migrate
 
+      - name: Initialize catalog
+        id: seed
+        continue-on-error: true
+        run: |
+          docker compose run --rm --no-deps -T \
+            -e CATALOG_SEED_MODE=fallback seed
+
       - name: TypeScript
         id: typecheck
         continue-on-error: true
@@ -109,6 +116,10 @@ jobs:
               {
                 "name": "Prisma migrations",
                 "status": "${{ steps.migrations.outcome }}"
+              },
+              {
+                "name": "Catalog initialization",
+                "status": "${{ steps.seed.outcome }}"
               },
               {
                 "name": "TypeScript",
@@ -193,6 +204,7 @@ jobs:
             shared=${{ steps.shared.outcome }}
             database=${{ steps.database.outcome }}
             migrations=${{ steps.migrations.outcome }}
+            seed=${{ steps.seed.outcome }}
             typecheck=${{ steps.typecheck.outcome }}
             tests=${{ steps.tests.outcome }}
             build=${{ steps.build.outcome }}
