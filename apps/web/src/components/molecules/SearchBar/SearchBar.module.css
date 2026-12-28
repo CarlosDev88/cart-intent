@@ -1,0 +1,28 @@
+.searchBar {
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    min-width: 0;
+
+    background: var(--color-background);
+
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-pill);
+}
+
+.inputWrapper {
+    flex: 1;
+    min-width: 0;
+}
+
+.input {
+    padding-inline: var(--space-4);
+
+    border: 0;
+    border-radius: var(--radius-pill);
+}
+
+.input::-webkit-search-cancel-button {
+    appearance: none;
+}

@@ -1,10 +1,21 @@
+import { AppRouter } from "./router/AppRouter";
+
+import "./App.css";
+
 function App() {
   return (
-    <main>
-      <h1>CartIntent</h1>
-      <p>Contextual Product Recommendation Engine</p>
-      <p>Development environment ready funcoina.</p>
-    </main>
+    <>
+      {/* Header global: se incorporará en el PR del catálogo. */}
+
+      <main
+        id="main-content"
+        className="container app-main"
+      >
+        <AppRouter />
+      </main>
+
+      {/* Footer global: se incorporará en el PR del catálogo. */}
+    </>
   );
 }
 

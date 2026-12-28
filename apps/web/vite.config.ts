@@ -10,6 +10,16 @@ export default defineConfig({
     strictPort: true,
     allowedHosts: ["web"],
 
+    // Redirige las solicitudes de la API al contenedor backend.
+    // El navegador utiliza el mismo origen del frontend.
+
+    proxy: {
+      "/api": {
+        target: "http://api:3000",
+        changeOrigin: true,
+      },
+    },
+
     watch: {
       usePolling: true,
       interval: 300,
