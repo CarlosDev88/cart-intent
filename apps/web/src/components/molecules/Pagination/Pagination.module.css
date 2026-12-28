@@ -1,0 +1,50 @@
+/* Paginación: Mobile First */
+
+.pagination {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-6);
+}
+
+/* Indicador de página */
+
+.indicator {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    text-align: center;
+    color: var(--color-text);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* Botones de navegación */
+
+.pagination > button {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--control-min-height);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-xl);
+}
+
+/* Tablet y escritorio */
+
+@media (min-width: 600px) {
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: var(--space-5);
+    }
+
+    .indicator {
+        font-size: var(--font-size-base);
+        white-space: nowrap;
+    }
+
+    .pagination > button {
+        width: auto;
+        padding-inline: var(--space-5);
+    }
+}
