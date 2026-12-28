@@ -40,7 +40,10 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
-    command: corepack pnpm --filter @cart-intent/api exec tsx scripts/catalog/initialize-catalog.ts
+    
+    command: >
+      sh -c "corepack pnpm --filter @cart-intent/api exec tsx scripts/catalog/initialize-catalog.ts &&
+      corepack pnpm --filter @cart-intent/api exec tsx scripts/filters/initialize-filter-definitions.ts"
 
   embeddings:
     <<: *node-service

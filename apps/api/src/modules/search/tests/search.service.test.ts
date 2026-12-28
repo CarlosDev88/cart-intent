@@ -15,6 +15,7 @@ import { productRepository } from
 
 import { embeddingService } from
     "../../../infrastructure/embeddings/embedding.service.js";
+import { filterService } from "../../filters/services/filter.service.js";
 
 // Verificamos cómo el servicio coordina la búsqueda textual,
 // la búsqueda vectorial y la búsqueda flexible.
@@ -40,6 +41,14 @@ describe("Search service", () => {
 
         vi.spyOn(productRepository, "findByIds")
             .mockResolvedValue([]);
+
+        vi.spyOn(filterService, "resolve")
+            .mockResolvedValue({
+                productIds: [],
+                total: 0,
+                filters: [],
+                matchedSkuIds: new Map(),
+            });
     });
 
     afterEach(() => {
