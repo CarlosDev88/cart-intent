@@ -1,0 +1,17 @@
+// Representa un SKU agregado al carrito y su cantidad.
+// Los datos comerciales se consultan desde el catálogo
+// para evitar duplicar precios, nombres e inventario.
+
+model OrderFormItem {
+  id          String @id @default(uuid()) @db.Uuid
+  orderFormId String @map("order_form_id") @db.Uuid
+  skuId       String @map("sku_id") @db.Uuid
+  quantity    Int
+
+  orderForm OrderForm @relation(fields: [orderFormId], references: [id], onDelete: Cascade)
+  sku       SKU       @relation(fields: [skuId], references: [id], onDelete: Restrict)
+
+  @@unique([orderFormId, skuId])
+  @@index([skuId])
+  @@map("order_form_items")
+}
