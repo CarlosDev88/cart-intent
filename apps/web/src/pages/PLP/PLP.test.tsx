@@ -122,6 +122,7 @@ describe("Product listing page", () => {
             3,
             expect.anything(),
             expect.any(Object),
+            "default",
         );
     });
 
@@ -248,3 +249,185 @@ describe("Product listing page", () => {
     });
 });
 
+
+
+describe("Product listing toolbar integration", () => {
+    it("reads sorting and view from the URL", async () => {
+        const getProducts = vi.spyOn(
+            catalogService,
+            "getProducts",
+        ).mockResolvedValue(createProductPage(2));
+
+        renderPage("/?page=2&sort=price-desc&view=list");
+
+        await screen.findByRole("heading", {
+            name: "Arroz Diana 500 G",
+        });
+
+        expect(getProducts).toHaveBeenCalledWith(
+            2,
+            expect.anything(),
+            {},
+            "price-desc",
+        );
+
+        expect(
+            screen.getByRole("combobox", {
+                name: "Ordenar por",
+            }),
+        ).toHaveValue("price-desc");
+
+        expect(
+            screen.getByRole("button", {
+                name: "Vista listado",
+            }),
+        ).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("resets pagination and preserves filters when sorting", async () => {
+        const user = userEvent.setup();
+
+        const getProducts = vi.spyOn(
+            catalogService,
+            "getProducts",
+        ).mockImplementation(async (page) =>
+            createProductPage(page),
+        );
+
+        renderPage("/?dept=bebidas&page=3&view=list");
+
+        await screen.findByText("Página 3 de 25");
+
+        await user.selectOptions(
+            screen.getByRole("combobox", {
+                name: "Ordenar por",
+            }),
+            "price-asc",
+        );
+
+        await screen.findByText("Página 1 de 25");
+
+        expect(getProducts).toHaveBeenLastCalledWith(
+            1,
+            expect.anything(),
+            { dept: "bebidas" },
+            "price-asc",
+        );
+
+        const params = new URLSearchParams(
+            screen.getByLabelText("URL actual").textContent ?? "",
+        );
+
+        expect(params.has("page")).toBe(false);
+        expect(params.get("dept")).toBe("bebidas");
+        expect(params.get("sort")).toBe("price-asc");
+        expect(params.get("view")).toBe("list");
+    });
+
+    it("changes presentation without requesting products again", async () => {
+        const user = userEvent.setup();
+
+        const getProducts = vi.spyOn(
+            catalogService,
+            "getProducts",
+        ).mockResolvedValue(createProductPage(2));
+
+        renderPage("/?page=2&sort=price-asc");
+
+        await screen.findByRole("heading", {
+            name: "Arroz Diana 500 G",
+        });
+
+        expect(getProducts).toHaveBeenCalledTimes(1);
+
+        await user.click(
+            screen.getByRole("button", {
+                name: "Vista listado",
+            }),
+        );
+
+        expect(
+            screen.getByRole("button", {
+                name: "Vista listado",
+            }),
+        ).toHaveAttribute("aria-pressed", "true");
+
+        const params = new URLSearchParams(
+            screen.getByLabelText("URL actual").textContent ?? "",
+        );
+
+        expect(params.get("page")).toBe("2");
+        expect(params.get("sort")).toBe("price-asc");
+        expect(params.get("view")).toBe("list");
+
+        expect(getProducts).toHaveBeenCalledTimes(1);
+
+        expect(
+            screen.getByRole("heading", {
+                name: "Arroz Diana 500 G",
+            }),
+        ).toBeInTheDocument();
+    });
+
+    it("displays the products returned for the selected sort", async () => {
+        const user = userEvent.setup();
+
+        vi.spyOn(catalogService, "getProducts")
+            .mockImplementation(async (
+                page, _signal, _filters, sort,
+            ) => createProductPage(page, [
+                createProduct({
+                    name: sort === "price-desc"
+                        ? "Producto mayor precio"
+                        : "Producto inicial",
+                }),
+            ]));
+
+        renderPage();
+
+        await screen.findByRole("heading", {
+            name: "Producto inicial",
+        });
+
+        await user.selectOptions(
+            screen.getByRole("combobox"),
+            "price-desc",
+        );
+
+        expect(
+            await screen.findByRole("heading", {
+                name: "Producto mayor precio",
+            }),
+        ).toBeInTheDocument();
+
+        expect(
+            screen.queryByRole("heading", {
+                name: "Producto inicial",
+            }),
+        ).not.toBeInTheDocument();
+    });
+
+    it("falls back to default preferences for invalid URL values", async () => {
+        const getProducts = vi.spyOn(
+            catalogService,
+            "getProducts",
+        ).mockResolvedValue(createProductPage());
+
+        renderPage("/?sort=invalid&view=invalid");
+
+        await screen.findByRole("heading", {
+            name: "Arroz Diana 500 G",
+        });
+
+        expect(getProducts).toHaveBeenCalledWith(
+            1,
+            expect.anything(),
+            {},
+            "default",
+        );
+
+        expect(
+            screen.getByRole("combobox"),
+        ).toHaveValue("default");
+    });
+});

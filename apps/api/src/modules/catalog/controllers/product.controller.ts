@@ -8,13 +8,12 @@ import {
 import { productService } from "../services/product.service.js";
 
 export const productController = {
-    // Valida la paginación y los filtros recibidos
-    // en los parámetros de la URL, consulta el servicio
-    // y devuelve los productos de la página solicitada.
+
+    // Valida los parámetros de paginación, filtros y ordenamiento
+    // recibidos mediante la URL.
     //
-    // En caso de no enviar una página, el esquema de Zod
-    // tiene un valor por defecto de 1, por lo que devuelve
-    // los primeros 20 productos que cumplen los filtros.
+    // Delega la lógica de negocio al servicio del catálogo
+    // y devuelve los productos correspondientes a la página.
 
     async getProducts(
         req: Request,
@@ -29,31 +28,46 @@ export const productController = {
                 (issue) => issue.path[0] === "page",
             );
 
+            const invalidSort = result.error.issues.some(
+                (issue) => issue.path[0] === "sort",
+            );
+
+            const code = invalidPage
+                ? "INVALID_PAGE"
+                : invalidSort
+                    ? "INVALID_SORT"
+                    : "INVALID_FILTERS";
+
+            const message = invalidPage
+                ? "Page must be an integer between 1 and 100000"
+                : invalidSort
+                    ? "Sort must be one of: default, price-asc, price-desc, name-asc, name-desc"
+                    : result.error.issues[0]?.message
+                    ?? "Invalid filters";
+
             res.status(400).json({
                 error: {
-                    code: invalidPage
-                        ? "INVALID_PAGE"
-                        : "INVALID_FILTERS",
-
-                    message: invalidPage
-                        ? "Page must be an integer between 1 and 100000"
-                        : result.error.issues[0]?.message
-                        ?? "Invalid filters",
+                    code,
+                    message,
                 },
             });
 
             return;
         }
 
-        // Separamos la página de los filtros para que
-        // el servicio pueda aplicar primero los filtros
-        // y después realizar la paginación.
+        // Separamos la paginación y el ordenamiento de los
+        // filtros para mantener independientes sus responsabilidades.
 
-        const { page, ...filters } = result.data;
+        const {
+            page,
+            sort = "default",
+            ...filters
+        } = result.data;
 
         const products = await productService.getProducts(
             page,
             filters,
+            sort,
         );
 
         res.status(200).json(products);
@@ -66,7 +80,9 @@ export const productController = {
         req: Request,
         res: Response,
     ): Promise<void> {
-        const result = productIdParamsSchema.safeParse(req.params);
+        const result = productIdParamsSchema.safeParse(
+            req.params,
+        );
 
         if (!result.success) {
             res.status(400).json({

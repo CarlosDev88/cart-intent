@@ -53,3 +53,37 @@ describe("ProductGrid", () => {
         ).toHaveLength(0);
     });
 });
+
+describe("ProductGrid presentation modes", () => {
+    it.each(["grid", "list"] as const)(
+        "preserves the received product order in %s view",
+        (view) => {
+            const products = [
+                createProduct({ name: "Zanahoria" }),
+                createProduct({
+                    id: "55555555-5555-4555-8555-555555555555",
+                    name: "Arroz",
+                }),
+            ];
+
+            render(
+                <MemoryRouter>
+                    <ProductGrid
+                        products={products}
+                        view={view}
+                    />
+                </MemoryRouter>,
+            );
+
+            expect(
+                screen.getAllByRole("heading").map(
+                    (heading) => heading.textContent,
+                ),
+            ).toEqual(["Zanahoria", "Arroz"]);
+
+            expect(
+                screen.getAllByRole("listitem"),
+            ).toHaveLength(2);
+        },
+    );
+});

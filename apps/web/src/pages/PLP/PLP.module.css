@@ -38,17 +38,30 @@
     gap: var(--space-4);
 }
 
+/* Encabezado de resultados y barra de herramientas */
+
 .catalogHeader {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-3);
+
+    min-width: 0;
 }
 
 .results {
+    margin: 0;
+
     color: var(--color-text);
     font-size: var(--font-size-base);
     font-weight: var(--font-weight-semibold);
+
+    white-space: nowrap;
+}
+
+.toolbarContainer {
+    width: 100%;
+    min-width: 0;
 }
 
 /* Filtros responsive */
@@ -59,6 +72,7 @@
 
 .mobileFilters {
     display: block;
+    flex-shrink: 0;
 }
 
 .mobileFilters > button {
@@ -95,7 +109,19 @@
     }
 
     .catalogHeader {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+
         min-height: var(--control-min-height);
-        justify-content: center;
+        gap: var(--space-4);
+    }
+
+    .toolbarContainer {
+        width: auto;
+        max-width: 100%;
+
+        margin-inline-start: auto;
     }
 }

@@ -1,6 +1,7 @@
 import { ProductGrid } from "../../components/organisms/ProductGrid";
 import { FilterSidebar } from "../../components/organisms/FilterSidebar";
 import { FilterDrawer } from "../../components/organisms/FilterDrawer";
+import { CatalogToolbar } from "../../components/organisms/CatalogToolbar";
 
 import { Pagination } from "../../components/molecules/Pagination";
 import { FeedbackMessage } from "../../components/molecules/FeedbackMessage";
@@ -8,12 +9,18 @@ import { FeedbackMessage } from "../../components/molecules/FeedbackMessage";
 import { useProducts } from "../../hooks/useProducts";
 import { usePagination } from "../../hooks/usePagination";
 import { useCatalogFilters } from "../../hooks/useCatalogFilters";
+import { useCatalogToolbar } from "../../hooks/useCatalogToolbar";
 
 import styles from "./PLP.module.css";
 
-// Ensambla el catálogo, los filtros y la paginación.
-// La URL controla los filtros y React Query administra
-// los datos obtenidos desde el backend.
+// Ensambla el catálogo, los filtros, el ordenamiento,
+// la presentación y la paginación.
+//
+// La URL es la fuente de verdad de las preferencias.
+// React Query administra los datos obtenidos del backend.
+//
+// El tipo de vista únicamente modifica la presentación
+// y no forma parte de la consulta de productos.
 
 export function PLP() {
     const {
@@ -29,12 +36,23 @@ export function PLP() {
     } = useCatalogFilters();
 
     const {
+        sort,
+        view,
+        setSort,
+        setView,
+    } = useCatalogToolbar();
+
+    const {
         data,
         isPending,
         isPlaceholderData,
         isError,
         refetch,
-    } = useProducts(page, filters);
+    } = useProducts(
+        page,
+        filters,
+        sort,
+    );
 
     const availableFilters = data?.filters ?? [];
 
@@ -73,13 +91,23 @@ export function PLP() {
                             </p>
                         )}
 
-                        {/* Filtros para dispositivos móviles */}
+                        {/* Controles de presentación y filtros móviles */}
 
-                        <div className={styles.mobileFilters}>
-                            <FilterDrawer
-                                availableFilters={availableFilters}
-                                filters={filters}
-                                onApply={applyFilters}
+                        <div className={styles.toolbarContainer}>
+                            <CatalogToolbar
+                                sort={sort}
+                                view={view}
+                                onSortChange={setSort}
+                                onViewChange={setView}
+                                filterControl={
+                                    <div className={styles.mobileFilters}>
+                                        <FilterDrawer
+                                            availableFilters={availableFilters}
+                                            filters={filters}
+                                            onApply={applyFilters}
+                                        />
+                                    </div>
+                                }
                             />
                         </div>
                     </div>
@@ -123,6 +151,7 @@ export function PLP() {
                         <>
                             <ProductGrid
                                 products={data.products}
+                                view={view}
                             />
 
                             <Pagination

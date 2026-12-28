@@ -11,6 +11,7 @@ import type {
     ProductDetail,
     ProductListResponse,
     FilterQuery,
+    ProductSort,
 } from "@cart-intent/shared";
 
 import {
@@ -21,12 +22,14 @@ import {
 import { filterService } from
     "../../filters/services/filter.service.js";
 
-// Recibe un producto de la base de datos y lo transforma
-// en el esquema que está compartido entre backend y frontend.
-// Devuelve al front únicamente los campos necesarios para pintar la tarjeta.
+import { selectProductSku } from "./product-sku.service.js";
+import { productSortService } from "./product-sort.service.js";
+
+// Transforma un producto de la base de datos al esquema
+// compartido entre backend y frontend.
 //
-// Si el usuario seleccionó filtros de SKU, se toma una variante
-// que cumpla esos filtros para mostrar su precio e imagen.
+// Utilizamos el servicio de selección de SKU para garantizar
+// que el precio mostrado coincida con el utilizado al ordenar.
 
 export function toProductSummary(
     product: ProductSummaryRecord,
@@ -36,19 +39,10 @@ export function toProductSummary(
         (sku) => sku.stock > 0,
     );
 
-    const eligibleSkus = matchedSkuIds === undefined
-        ? availableSkus
-        : availableSkus.filter(
-            (sku) => matchedSkuIds.includes(sku.id),
-        );
-
-    const selectedSku =
-        eligibleSkus[0] ??
-        (
-            matchedSkuIds?.length
-                ? undefined
-                : product.skus[0]
-        );
+    const selectedSku = selectProductSku(
+        product.skus,
+        matchedSkuIds,
+    );
 
     const images = catalogImageSchema.array().parse(
         selectedSku?.images ?? [],
@@ -77,12 +71,11 @@ export function toProductSummary(
     };
 }
 
-// Recibe los identificadores de los productos que queremos
-// devolver al front, consulta el repositorio y conserva
-// el orden en el que fueron recibidos.
+// Recupera los productos correspondientes a los identificadores
+// recibidos y conserva su orden.
 //
 // Esta función se reutiliza tanto en el catálogo como
-// en el buscador para no duplicar la lógica.
+// en el buscador para evitar duplicar la lógica.
 
 export async function loadProductSummaries(
     ids: string[],
@@ -113,22 +106,32 @@ export async function loadProductSummaries(
 }
 
 export const productService = {
-    // Llama al servicio de filtros para obtener los productos
-    // que cumplen con las condiciones seleccionadas.
+
+    // Flujo del listado de productos:
     //
-    // Una vez aplicados los filtros, se obtienen los 20 productos
-    // correspondientes a la página solicitada y se devuelven
-    // junto con las opciones de filtros disponibles.
+    // 1. Aplicar los filtros seleccionados.
+    // 2. Ordenar todos los productos resultantes.
+    // 3. Aplicar la paginación.
+    // 4. Recuperar la información comercial de las tarjetas.
+    // 5. Validar y devolver la respuesta al frontend.
 
     async getProducts(
         page: number,
         query: FilterQuery = {},
+        sort: ProductSort = "default",
     ): Promise<ProductListResponse> {
+
         const result = await filterService.resolve(query);
+
+        const sortedIds = await productSortService.sort(
+            result.productIds,
+            sort,
+            result.matchedSkuIds,
+        );
 
         const from = (page - 1) * PRODUCT_PAGE_SIZE;
 
-        const ids = result.productIds.slice(
+        const ids = sortedIds.slice(
             from,
             from + PRODUCT_PAGE_SIZE,
         );
@@ -150,8 +153,8 @@ export const productService = {
         });
     },
 
-    // Llama al repositorio pasándole un UUID de producto
-    // para recuperar toda la información necesaria para la PDP.
+    // Recupera toda la información necesaria para la PDP
+    // mediante el identificador del producto.
 
     async getProductById(
         id: string,
@@ -182,6 +185,7 @@ export const productService = {
                 images: catalogImageSchema.array().parse(
                     sku.images,
                 ),
+
                 attributes: catalogAttributesSchema.parse(
                     sku.attributes,
                 ),

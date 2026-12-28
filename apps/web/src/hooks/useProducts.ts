@@ -3,29 +3,41 @@ import {
     keepPreviousData,
 } from "@tanstack/react-query";
 
-import type { FilterQuery } from "@cart-intent/shared";
+import type {
+    FilterQuery,
+    ProductSort,
+} from "@cart-intent/shared";
 
 import { catalogService } from "../services/catalog.service";
 import { catalogKeys } from "../queries/catalog.keys";
 
-// Conservamos temporalmente las opciones de filtros anteriores
-// mientras se resuelve la siguiente consulta.
+// Gestiona las consultas del catálogo según la página,
+// los filtros y el ordenamiento seleccionados.
 //
-// La PLP mostrará un estado de carga en lugar de presentar
+// Conservamos temporalmente los datos anteriores mientras
+// se resuelve la nueva consulta.
+//
+// La PLP muestra un estado de carga para evitar presentar
 // productos correspondientes a una selección anterior.
 
 export function useProducts(
     page: number,
     filters: FilterQuery = {},
+    sort: ProductSort = "default",
 ) {
     return useQuery({
-        queryKey: catalogKeys.list(page, filters),
+        queryKey: catalogKeys.list(
+            page,
+            filters,
+            sort,
+        ),
 
         queryFn: ({ signal }) =>
             catalogService.getProducts(
                 page,
                 signal,
                 filters,
+                sort,
             ),
 
         placeholderData: keepPreviousData,

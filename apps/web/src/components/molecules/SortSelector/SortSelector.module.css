@@ -1,0 +1,79 @@
+.selector {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.label {
+    font-size: var(--font-size-base);
+    color: var(--color-text-secondary);
+    white-space: nowrap;
+}
+
+.control {
+    flex: 1;
+    min-width: 0;
+}
+
+.control select {
+    width: 100%;
+    min-height: var(--control-min-height);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius-xl);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+}
+
+.mobileIcon {
+    display: none;
+}
+
+/* Celulares: sustituimos visualmente el selector
+   por un icono, conservando el select nativo. */
+
+@media (max-width: 599px) {
+    .label {
+        display: none;
+    }
+
+    .control {
+        position: relative;
+        flex: none;
+
+        width: var(--control-min-height);
+        height: var(--control-min-height);
+
+        border-radius: var(--radius-xl);
+    }
+
+    .mobileIcon {
+        display: grid;
+        place-items: center;
+
+        width: 100%;
+        height: 100%;
+
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-xl);
+
+        background: var(--color-background);
+        color: var(--color-text);
+
+        font-size: 26px;
+        font-weight: var(--font-weight-bold);
+        line-height: 1;
+    }
+
+    .nativeControl {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .control:focus-within {
+        outline: 3px solid var(--color-focus);
+        outline-offset: 3px;
+    }
+}

@@ -120,3 +120,37 @@ describe("ProductCard", () => {
         ).toBeInTheDocument();
     });
 });
+
+describe("ProductCard presentation modes", () => {
+    it.each(["grid", "list"] as const)(
+        "preserves product information and navigation in %s view",
+        (view) => {
+            const product = createProduct();
+
+            render(
+                <MemoryRouter>
+                    <ProductCard product={product} view={view} />
+                </MemoryRouter>,
+            );
+
+            expect(
+                screen.getByRole("heading", {
+                    name: product.name,
+                }),
+            ).toBeInTheDocument();
+
+            expect(
+                screen.getByRole("link"),
+            ).toHaveAttribute(
+                "href",
+                `/producto/${product.id}`,
+            );
+
+            expect(
+                screen.getByRole("button", {
+                    name: "Agregar al carrito",
+                }),
+            ).toBeDisabled();
+        },
+    );
+});

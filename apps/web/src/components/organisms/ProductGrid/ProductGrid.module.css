@@ -11,6 +11,8 @@
     min-width: 0;
 }
 
+/* Cuadrícula responsive */
+
 @media (min-width: 600px) {
     .grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -27,4 +29,11 @@
     .grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+}
+
+/* El listado siempre utiliza una sola columna,
+   independientemente del tamaño de pantalla. */
+
+.grid.list {
+    grid-template-columns: minmax(0, 1fr);
 }
