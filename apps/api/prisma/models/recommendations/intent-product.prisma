@@ -1,0 +1,23 @@
+enum IntentProductRole {
+  ANCHOR
+  COMPLEMENT
+}
+
+// Relaciona los productos del catálogo con las intenciones.
+// ANCHOR permite identificar una intención.
+// COMPLEMENT permite recomendar productos relacionados
+// con esa intención.
+
+model IntentProduct {
+  intentId  String            @map("intent_id") @db.Uuid
+  productId String            @map("product_id") @db.Uuid
+  role      IntentProductRole
+  weight    Float             @default(1)
+
+  intent  ShoppingIntent @relation(fields: [intentId], references: [id], onDelete: Cascade)
+  product Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([intentId, productId, role])
+  @@index([productId, role])
+  @@map("intent_products")
+}

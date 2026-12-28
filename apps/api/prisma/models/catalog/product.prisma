@@ -22,6 +22,7 @@ model Product {
   category          Category           @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   skus              SKU[]
   productEmbeddings ProductEmbedding[]
+  intentProducts    IntentProduct[]
 
   @@unique([source, externalId])
   @@index([brandId])

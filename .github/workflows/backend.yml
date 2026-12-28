@@ -61,7 +61,7 @@ jobs:
         run: |
           docker compose run --rm --no-deps -T migrate
 
-      - name: Initialize catalog
+      - name: Initialize catalog, filters and shopping intents
         id: seed
         continue-on-error: true
         run: |
@@ -118,7 +118,7 @@ jobs:
                 "status": "${{ steps.migrations.outcome }}"
               },
               {
-                "name": "Catalog initialization",
+                "name": "Catalog, filters and shopping intents initialization",
                 "status": "${{ steps.seed.outcome }}"
               },
               {

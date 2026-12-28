@@ -1,0 +1,16 @@
+// Almacena la representación vectorial de cada intención.
+// Conservamos el identificador del modelo y el hash
+// para evitar regenerar embeddings que no han cambiado.
+
+model ShoppingIntentEmbedding {
+  intentId    String                     @map("intent_id") @db.Uuid
+  modelId     String                     @map("model_id")
+  contentHash String                     @map("content_hash") @db.VarChar(64)
+  embedding   Unsupported("vector(384)")
+  updatedAt   DateTime                   @updatedAt @map("updated_at")
+
+  intent ShoppingIntent @relation(fields: [intentId], references: [id], onDelete: Cascade)
+
+  @@id([intentId, modelId])
+  @@map("shopping_intent_embeddings")
+}
