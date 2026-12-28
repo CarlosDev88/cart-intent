@@ -1,0 +1,10 @@
+.iconButton {
+    min-width: var(--control-min-height);
+    min-height: var(--control-min-height);
+
+    width: var(--control-min-height);
+    height: var(--control-min-height);
+
+    flex-shrink: 0;
+    padding: var(--space-2);
+}

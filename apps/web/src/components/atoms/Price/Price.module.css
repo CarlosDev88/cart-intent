@@ -1,0 +1,20 @@
+.price {
+    color: var(--color-text);
+    font-weight: var(--font-weight-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.default {
+    font-size: var(--font-size-lg);
+}
+
+.large {
+    font-size: var(--font-size-2xl);
+}
+
+.previous {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-normal);
+    text-decoration: line-through;
+}

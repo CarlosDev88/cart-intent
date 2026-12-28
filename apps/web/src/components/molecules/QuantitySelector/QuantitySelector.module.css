@@ -1,0 +1,21 @@
+.selector {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--space-1);
+}
+
+.inputWrapper {
+    width: 64px;
+}
+
+.input {
+    padding-inline: var(--space-1);
+    text-align: center;
+    appearance: textfield;
+}
+
+.input::-webkit-inner-spin-button,
+.input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}

@@ -1,0 +1,95 @@
+:root {
+    /* Colores de marca */
+    --color-primary: #08784e;
+    --color-primary-hover: #06643f;
+    --color-brand: #176747;
+
+    /* Textos */
+    --color-text: #222222;
+    --color-text-secondary: #52645a;
+    --color-text-muted: #666666;
+    --color-text-inverse: #ffffff;
+
+    /* Superficies y bordes */
+    --color-background: #ffffff;
+    --color-surface: #fafafa;
+    --color-surface-muted: #f5f5f5;
+    --color-border: #e5e5e5;
+    --color-border-strong: #aab5ad;
+
+    /* Estados */
+    --color-success: #08784e;
+    --color-success-background: #e4efe3;
+
+    --color-warning: #805300;
+    --color-warning-background: #fff3d9;
+
+    --color-error: #aa2222;
+    --color-error-background: #fff0f0;
+
+    --color-recommendation: #f4f8f5;
+    --color-recommendation-border: #d7e6d5;
+
+    --color-focus: #176747;
+    --color-overlay: rgb(0 0 0 / 40%);
+
+    /* Tipografía */
+    --font-family: Arial, Helvetica, sans-serif;
+
+    --font-size-xs: 11px;
+    --font-size-sm: 12px;
+    --font-size-base: 14px;
+    --font-size-md: 16px;
+    --font-size-lg: 20px;
+    --font-size-xl: 25px;
+    --font-size-2xl: 32px;
+
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+
+    --line-height-tight: 1.2;
+    --line-height-normal: 1.5;
+
+    /* Sistema de espaciado */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+
+    /* Bordes redondeados */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+    --radius-pill: 999px;
+
+    /* Dimensiones compartidas */
+    --container-max-width: 1250px;
+    --control-min-height: 44px;
+    --cart-width: 460px;
+    --sidebar-width: 220px;
+
+    /* Sombras */
+    --shadow-sm: 0 2px 8px rgb(0 0 0 / 8%);
+    --shadow-md: 0 8px 25px rgb(0 0 0 / 14%);
+    --shadow-drawer: -10px 0 40px rgb(0 0 0 / 15%);
+
+    /* Capas de visualización */
+    --z-header: 10;
+    --z-dropdown: 20;
+    --z-overlay: 30;
+    --z-drawer: 40;
+    --z-dialog: 50;
+    --z-toast: 60;
+
+    /* Transiciones */
+    --transition-fast: 150ms ease;
+    --transition-normal: 250ms ease;
+}
