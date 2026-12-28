@@ -53,6 +53,7 @@ jobs:
         id: infrastructure
         env:
           CATALOG_SEED_MODE: fallback
+          EMBEDDING_INIT_MODE: skip
         run: docker compose up -d --no-build web api
 
       - name: Check application readiness

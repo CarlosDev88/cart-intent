@@ -14,7 +14,8 @@
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "embeddings:generate": "tsx scripts/embeddings/generate-product-embeddings.ts"
   },
   "dependencies": {
     "@cart-intent/shared": "workspace:*",
