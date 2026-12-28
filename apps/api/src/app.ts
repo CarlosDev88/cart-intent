@@ -6,6 +6,7 @@ import { healthSchema } from "@cart-intent/shared";
 import { productRouter } from "./modules/catalog/routes/product.routes.js";
 import { errorHandler } from "./infrastructure/http/error.middleware.js";
 import { searchRouter } from "./modules/search/routes/search.routes.js";
+import { cartRouter } from "./modules/cart/routes/cart.routes.js";
 
 export const app = express();
 
@@ -25,6 +26,9 @@ app.use("/api/products", productRouter);
 
 // busqueda de productos
 app.use("/api/search", searchRouter);
+
+// rutas del carrito
+app.use("/api/cart", cartRouter);
 
 //rutas inexistentes.
 app.use((_req, res) => {
