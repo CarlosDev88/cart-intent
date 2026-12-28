@@ -3,6 +3,8 @@
 import express from "express";
 // los esquemas colocados en shared se comparten para back y front
 import { healthSchema } from "@cart-intent/shared";
+import { productRouter } from "./modules/catalog/routes/product.routes.js";
+import { errorHandler } from "./infrastructure/http/error.middleware.js";
 
 export const app = express();
 
@@ -16,3 +18,19 @@ app.get("/health", (_req, res) => {
 
     res.status(200).json(response);
 });
+
+// Registramos los endpoints del catálogo.
+app.use("/api/products", productRouter);
+
+//rutas inexistentes.
+app.use((_req, res) => {
+    res.status(404).json({
+        error: {
+            code: "ROUTE_NOT_FOUND",
+            message: "Route not found",
+        },
+    });
+});
+
+// El middleware de errores ojo se registra al final 
+app.use(errorHandler);
