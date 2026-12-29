@@ -5,6 +5,7 @@ import { CatalogToolbar } from "../../components/organisms/CatalogToolbar";
 
 import { Pagination } from "../../components/molecules/Pagination";
 import { FeedbackMessage } from "../../components/molecules/FeedbackMessage";
+import { ShareButton } from "../../components/molecules/ShareButton";
 
 import { useProducts } from "../../hooks/useProducts";
 import { usePagination } from "../../hooks/usePagination";
@@ -14,13 +15,16 @@ import { useCatalogToolbar } from "../../hooks/useCatalogToolbar";
 import styles from "./PLP.module.css";
 
 // Ensambla el catálogo, los filtros, el ordenamiento,
-// la presentación y la paginación.
+// la presentación, la paginación y la compartición.
 //
 // La URL es la fuente de verdad de las preferencias.
 // React Query administra los datos obtenidos del backend.
 //
 // El tipo de vista únicamente modifica la presentación
 // y no forma parte de la consulta de productos.
+//
+// Compartir conserva el contexto actual del catálogo
+// y el identificador del carrito cuando existe.
 
 export function PLP() {
     const {
@@ -91,7 +95,8 @@ export function PLP() {
                             </p>
                         )}
 
-                        {/* Controles de presentación y filtros móviles */}
+                        {/* Controles de presentación,
+                            compartición y filtros móviles */}
 
                         <div className={styles.toolbarContainer}>
                             <CatalogToolbar
@@ -99,6 +104,7 @@ export function PLP() {
                                 view={view}
                                 onSortChange={setSort}
                                 onViewChange={setView}
+                                shareControl={<ShareButton />}
                                 filterControl={
                                     <div className={styles.mobileFilters}>
                                         <FilterDrawer
