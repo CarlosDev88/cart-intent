@@ -18,6 +18,7 @@ interface CatalogToolbarProps {
     onViewChange: (view: CatalogView) => void;
 
     filterControl?: ReactNode;
+    shareControl?: ReactNode;
 }
 
 // Agrupa los controles de presentación del catálogo.
@@ -25,8 +26,8 @@ interface CatalogToolbarProps {
 // Recibe su estado y eventos desde la PLP, sin gestionar
 // directamente la URL ni realizar consultas al backend.
 //
-// Permite incorporar el control de filtros para celulares
-// y tabletas sin acoplarse al funcionamiento del drawer.
+// Los controles de filtros y compartición se incorporan
+// como componentes independientes.
 
 export function CatalogToolbar({
     sort,
@@ -34,6 +35,7 @@ export function CatalogToolbar({
     onSortChange,
     onViewChange,
     filterControl,
+    shareControl,
 }: CatalogToolbarProps) {
     return (
         <div
@@ -42,6 +44,8 @@ export function CatalogToolbar({
             aria-label="Controles del catálogo"
         >
             {filterControl}
+
+            {shareControl}
 
             <div className={styles.sort}>
                 <SortSelector

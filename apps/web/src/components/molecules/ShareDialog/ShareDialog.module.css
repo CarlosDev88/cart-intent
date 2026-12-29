@@ -1,0 +1,136 @@
+.dialog {
+    box-sizing: border-box;
+
+    width: 460px;
+    max-width: calc(100% - 2rem);
+    max-height: calc(100dvh - 2rem);
+
+    padding: var(--space-5);
+    margin: auto;
+
+    overflow-y: auto;
+
+    color: var(--color-text);
+    background: var(--color-background);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.dialog::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+/* Encabezado */
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: var(--space-3);
+}
+
+.title {
+    margin: 0;
+
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+}
+
+.description {
+    margin-block: var(--space-3) var(--space-4);
+
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+}
+
+/* Enlace generado */
+
+.field {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: var(--space-2);
+}
+
+.field label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+.url {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+
+    padding: var(--space-3);
+
+    color: var(--color-text);
+    background: var(--color-surface-muted);
+
+    font-family: inherit;
+    font-size: var(--font-size-sm);
+
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+}
+
+.url:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* Aviso sobre el carrito compartido */
+
+.notice {
+    margin-block: var(--space-3);
+    padding: var(--space-3);
+
+    color: var(--color-text);
+    background: var(--color-surface-muted);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+
+    font-size: var(--font-size-xs);
+    line-height: 1.5;
+}
+
+/* Acciones */
+
+.actions {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+}
+
+/* Confirmación y recuperación de errores */
+
+.status {
+    margin-block: var(--space-3) 0;
+
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+}
+
+.status:empty {
+    margin: 0;
+}
+
+@media (max-width: 599px) {
+    .dialog {
+        padding: var(--space-4);
+    }
+
+    .title {
+        font-size: var(--font-size-lg);
+    }
+}
