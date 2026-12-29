@@ -229,7 +229,7 @@ test.describe("Product detail", () => {
 
         await expect(page.getByRole("button", {
             name: "Agregar al carrito",
-        })).toBeDisabled();
+        })).toBeEnabled();
     });
 
     test("selects an available variant from a real multi-SKU product", async ({ page }) => {

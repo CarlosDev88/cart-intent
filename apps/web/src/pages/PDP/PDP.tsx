@@ -1,5 +1,5 @@
+import { CartLink } from "../../components/atoms/CartLink";
 import {
-    Link,
     useLocation,
     useParams,
 } from "react-router-dom";
@@ -66,7 +66,7 @@ function ProductContent({
             <nav aria-label="Ruta de navegación">
                 <ol className={styles.breadcrumb}>
                     <li>
-                        <Link to="/">Inicio</Link>
+                        <CartLink to="/">Inicio</CartLink>
                     </li>
 
                     <li>{product.category.name}</li>
@@ -114,12 +114,12 @@ export function PDP() {
     return (
         <section className={styles.page}>
             <div>
-                <Link
+                <CartLink
                     to={returnPath}
                     className={styles.back}
                 >
                     ← Volver a resultados
-                </Link>
+                </CartLink>
             </div>
 
             {invalidId || notFound ? (

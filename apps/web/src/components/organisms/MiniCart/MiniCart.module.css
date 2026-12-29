@@ -1,0 +1,175 @@
+/* Mobile First: pantalla completa */
+
+.dialog {
+    position: fixed;
+    inset: 0 0 0 auto;
+
+    width: 100%;
+    max-width: none;
+
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+
+    margin: 0;
+    padding: 0;
+
+    border: 0;
+
+    overflow: hidden;
+
+    background: var(--color-background);
+    color: var(--color-text);
+}
+
+.dialog[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.dialog::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+/* Encabezado fijo */
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-shrink: 0;
+
+    gap: var(--space-3);
+    padding: var(--space-4);
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.title {
+    margin: 0;
+
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+}
+
+/* Contenido desplazable */
+
+.body {
+    flex: 1;
+
+    min-width: 0;
+    min-height: 0;
+
+    padding: var(--space-4);
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* Líneas del carrito */
+
+.items {
+    padding: 0;
+    margin: 0;
+
+    list-style: none;
+}
+
+.items > li {
+    min-width: 0;
+
+    border-bottom: 1px solid var(--color-border);
+}
+
+.items > li:last-child {
+    border-bottom: 0;
+}
+
+/* Mensajes comerciales */
+
+.error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: var(--space-2);
+    padding: var(--space-3);
+
+    margin-bottom: var(--space-3);
+
+    background: #fff1f0;
+    color: #8b1d18;
+
+    border: 1px solid #d9a09d;
+    border-radius: var(--radius-md);
+}
+
+.error p {
+    margin: 0;
+    font-size: var(--font-size-sm);
+}
+
+.warning {
+    padding: var(--space-3);
+    margin-bottom: var(--space-3);
+
+    background: #fff4d6;
+    color: #704700;
+
+    border-radius: var(--radius-md);
+
+    font-size: var(--font-size-sm);
+}
+
+/* Recomendaciones */
+
+.recommendations {
+    display: flex;
+    flex-direction: column;
+
+    gap: var(--space-3);
+
+    min-height: 100px;
+    padding: var(--space-4);
+    margin-top: var(--space-4);
+
+    background: var(--color-surface-muted);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.recommendations h3 {
+    margin: 0;
+
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+}
+
+.pending {
+    margin: 0;
+
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+}
+
+/* Acción inferior durante carga o error */
+
+.footer {
+    flex-shrink: 0;
+
+    padding: var(--space-4);
+
+    border-top: 1px solid var(--color-border);
+}
+
+/* Tablet y escritorio: panel lateral */
+
+@media (min-width: 768px) {
+    .dialog {
+        width: 460px;
+
+        box-shadow: -10px 0 40px rgb(0 0 0 / 15%);
+    }
+}

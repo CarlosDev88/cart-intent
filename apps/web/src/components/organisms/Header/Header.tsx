@@ -1,24 +1,25 @@
 import { BrandLogo } from "../../molecules/BrandLogo";
 import { SearchBar } from "../../molecules/SearchBar";
 import { DepartmentNavigation } from "../../molecules/DepartmentNavigation";
-
-import { IconButton } from "../../atoms/IconButton";
+import { CartButton } from "../../molecules/CartButton";
 
 import { useDepartments } from "../../../hooks/useDepartments";
+import { useCart } from "../../../hooks/useCart";
 
 import styles from "./Header.module.css";
 
-// El Header centraliza la navegación principal.
-//
-// La búsqueda y el carrito se presentan deshabilitados
-// hasta incorporar sus respectivos flujos funcionales.
-
 function ignoreInteraction(): void {
-    // Funcionalidad pendiente de integración.
+    // Buscador pendiente de integración.
 }
 
 export function Header() {
     const { departments } = useDepartments();
+
+    const {
+        orderForm,
+        isOpen,
+        openCart,
+    } = useCart();
 
     return (
         <header className={styles.header}>
@@ -38,12 +39,12 @@ export function Header() {
                 </div>
 
                 <div className={styles.cart}>
-                    <IconButton
-                        icon="cart"
-                        label="Carrito"
-                        variant="primary"
-                        iconSize={24}
-                        disabled
+                    <CartButton
+                        totalQuantity={
+                            orderForm?.totalQuantity ?? 0
+                        }
+                        isOpen={isOpen}
+                        onClick={openCart}
                     />
                 </div>
             </div>

@@ -1,3 +1,4 @@
+import { CartProvider } from "../../contexts/CartProvider";
 import {
     afterEach,
     describe,
@@ -64,8 +65,10 @@ function renderPage(path = "/") {
     return render(
         <MemoryRouter initialEntries={[path]}>
             <QueryClientProvider client={queryClient}>
-                <PLP />
-                <LocationProbe />
+                <CartProvider>
+                    <PLP />
+                    <LocationProbe />
+                </CartProvider>
             </QueryClientProvider>
         </MemoryRouter>,
     );

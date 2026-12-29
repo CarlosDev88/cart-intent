@@ -1,4 +1,5 @@
-import { Link, useLocation } from "react-router-dom";
+import { CartLink } from "../../atoms/CartLink";
+import { useLocation } from "react-router-dom";
 
 import type { FilterOption } from "@cart-intent/shared";
 
@@ -69,7 +70,7 @@ export function DepartmentNavigation({
 
                     return (
                         <li key={department.value}>
-                            <Link
+                            <CartLink
                                 to={`/?${params.toString()}`}
                                 className={styles.link}
                                 aria-current={
@@ -77,7 +78,7 @@ export function DepartmentNavigation({
                                 }
                             >
                                 {department.label}
-                            </Link>
+                            </CartLink>
                         </li>
                     );
                 })}

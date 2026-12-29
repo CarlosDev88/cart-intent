@@ -1,3 +1,4 @@
+import { CartProvider } from "../contexts/CartProvider";
 import { vi as detailRouteVi } from "vitest";
 import { catalogService as detailCatalogService } from "../services/catalog.service";
 import { createProductDetail as createRouteProductDetail } from "../test/fixtures/product-detail.fixture";
@@ -59,7 +60,9 @@ function renderRoute(path: string) {
     return render(
         <MemoryRouter initialEntries={[path]}>
             <QueryClientProvider client={queryClient}>
-                <AppRouter />
+                <CartProvider>
+                    <AppRouter />
+                </CartProvider>
             </QueryClientProvider>
         </MemoryRouter>,
     );
@@ -166,5 +169,3 @@ describe("Application router", () => {
         }
     });
 });
-
-

@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { CartLink } from "../../components/atoms/CartLink";
+
 
 import styles from "./NotFound.module.css";
 
@@ -23,9 +24,9 @@ export function NotFound() {
                 La página que buscas no existe o ya no está disponible.
             </p>
 
-            <Link to="/" className={styles.link}>
+            <CartLink to="/" className={styles.link}>
                 Volver al catálogo
-            </Link>
+            </CartLink>
         </section>
     );
 }

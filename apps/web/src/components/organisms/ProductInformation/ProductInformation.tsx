@@ -9,12 +9,15 @@ import type {
     SkuSelection,
 } from "../../../hooks/useSkuSelection";
 
+import { useCart } from "../../../hooks/useCart";
+
 import { Price } from "../../atoms/Price";
 import { Button } from "../../atoms/Button";
 import { Icon } from "../../atoms/Icon";
 
 import { SkuSelector } from "../../molecules/SkuSelector";
 import { QuantitySelector } from "../../molecules/QuantitySelector";
+import { CartQuantitySelector } from "../../molecules/CartQuantitySelector";
 
 import styles from "./ProductInformation.module.css";
 
@@ -24,21 +27,41 @@ interface ProductInformationProps {
 }
 
 interface PurchaseControlsProps {
+    product: ProductDetail;
     sku?: Sku;
     available: boolean;
 }
 
-// La cantidad se limita al stock del SKU seleccionado.
-// El carrito se conectará posteriormente.
+// Control previo a la compra.
+//
+// La cantidad es temporal hasta que el usuario
+// confirma la adición al carrito.
 
-function PurchaseControls({
+function InitialPurchaseControls({
+    product,
     sku,
     available,
 }: PurchaseControlsProps) {
     const [quantity, setQuantity] = useState("1");
 
-    const maximum = Math.min(sku?.stock ?? 0, 99);
-    const disabled = maximum === 0;
+    const {
+        isLoading,
+        isMutating,
+        hasLoadError,
+        orderForm,
+        addItem,
+    } = useCart();
+
+    const maximum = Math.min(
+        sku?.stock ?? 0,
+        2147483647,
+    );
+
+    const disabled =
+        maximum === 0 ||
+        isLoading ||
+        isMutating ||
+        (hasLoadError && !orderForm);
 
     const numericQuantity = Number(quantity);
 
@@ -47,6 +70,35 @@ function PurchaseControls({
         Number.isInteger(numericQuantity) &&
         numericQuantity >= 1 &&
         numericQuantity <= maximum;
+
+    function handleAdd(): void {
+        if (!sku || !valid || disabled) return;
+
+        // En la PDP conocemos toda la información
+        // comercial del SKU para actualizar optimistamente.
+
+        void addItem(
+            sku.id,
+            numericQuantity,
+            {
+                skuId: sku.id,
+                productId: product.id,
+
+                name: product.name,
+                skuName: sku.name,
+                slug: product.slug,
+
+                thumbnail: sku.images[0] ?? null,
+                attributes: sku.attributes,
+
+                price: sku.price,
+                listPrice: sku.listPrice,
+
+                stock: sku.stock,
+                available: sku.stock > 0,
+            },
+        );
+    }
 
     return (
         <div className={styles.purchase}>
@@ -58,8 +110,12 @@ function PurchaseControls({
                         ? `Ingresa una cantidad entre 1 y ${maximum}`
                         : undefined
                 }
-                canDecrement={valid && numericQuantity > 1}
-                canIncrement={valid && numericQuantity < maximum}
+                canDecrement={
+                    valid && numericQuantity > 1
+                }
+                canIncrement={
+                    valid && numericQuantity < maximum
+                }
                 onValueChange={setQuantity}
                 onIncrement={() =>
                     setQuantity(
@@ -79,7 +135,15 @@ function PurchaseControls({
                 }
             />
 
-            <Button fullWidth disabled>
+            <Button
+                fullWidth
+                disabled={
+                    disabled ||
+                    !valid ||
+                    !sku
+                }
+                onClick={handleAdd}
+            >
                 <Icon name="plus" size={18} />
 
                 {available
@@ -90,8 +154,59 @@ function PurchaseControls({
     );
 }
 
-// Presenta la información comercial del producto
-// utilizando los datos del SKU seleccionado o de vista previa.
+// Cuando el SKU ya existe en el OrderForm,
+// utilizamos exclusivamente su cantidad real.
+
+function PurchaseControls({
+    product,
+    sku,
+    available,
+}: PurchaseControlsProps) {
+    const {
+        orderForm,
+        isLoading,
+        isMutating,
+        hasLoadError,
+        setQuantity,
+    } = useCart();
+
+    const cartItem = orderForm?.items.find(
+        (item) => item.skuId === sku?.id,
+    );
+
+    if (cartItem) {
+        return (
+            <div className={styles.purchase}>
+                <CartQuantitySelector
+                    item={cartItem}
+                    messages={orderForm?.messages ?? []}
+                    disabled={
+                        isLoading ||
+                        isMutating ||
+                        (hasLoadError && !orderForm)
+                    }
+                    onQuantityChange={(quantity) => {
+                        void setQuantity(
+                            cartItem.skuId,
+                            quantity,
+                        );
+                    }}
+                />
+            </div>
+        );
+    }
+
+    return (
+        <InitialPurchaseControls
+            product={product}
+            sku={sku}
+            available={available}
+        />
+    );
+}
+
+// Presenta los datos comerciales del producto
+// y las acciones correspondientes al SKU seleccionado.
 
 export function ProductInformation({
     product,
@@ -105,7 +220,8 @@ export function ProductInformation({
         ? sku.listPrice
         : product.listPrice;
 
-    const reference = sku?.reference ?? product.reference;
+    const reference =
+        sku?.reference ?? product.reference;
 
     const available = selection.selectedSku
         ? selection.selectedSku.stock > 0
@@ -168,7 +284,11 @@ export function ProductInformation({
             <SkuSelector selection={selection} />
 
             <PurchaseControls
-                key={selection.selectedSku?.id ?? "unselected"}
+                key={
+                    selection.selectedSku?.id ??
+                    "unselected"
+                }
+                product={product}
                 sku={selection.selectedSku}
                 available={available}
             />

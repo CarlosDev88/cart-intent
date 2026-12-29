@@ -1,8 +1,8 @@
+import { renderWithCartContext as render } from "../../../test/renderWithCartContext";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
     cleanup,
-    render,
     screen,
 } from "@testing-library/react";
 
@@ -100,14 +100,14 @@ describe("ProductCard", () => {
         ).toBeDisabled();
     });
 
-    it("keeps the cart action disabled until integration", () => {
+    it("enables the cart action for available products", () => {
         renderProduct();
 
         expect(
             screen.getByRole("button", {
                 name: "Agregar al carrito",
             }),
-        ).toBeDisabled();
+        ).toBeEnabled();
     });
 
     it("handles products without a brand", () => {
@@ -150,7 +150,7 @@ describe("ProductCard presentation modes", () => {
                 screen.getByRole("button", {
                     name: "Agregar al carrito",
                 }),
-            ).toBeDisabled();
+            ).toBeEnabled();
         },
     );
 });

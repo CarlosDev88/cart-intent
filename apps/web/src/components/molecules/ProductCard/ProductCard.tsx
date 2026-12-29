@@ -1,13 +1,27 @@
-import { Link, useLocation } from "react-router-dom";
+import {
+    useLocation,
+    useNavigate,
+} from "react-router-dom";
 
 import type { ProductSummary } from "@cart-intent/shared";
 import type { CatalogView } from "../../../hooks/useCatalogToolbar";
 
+import { useCart } from "../../../hooks/useCart";
+
+import {
+    withOrderFormId,
+} from "../../../utils/cartParams";
+
+import { CartLink } from "../../atoms/CartLink";
 import { ProductImage } from "../../atoms/ProductImage";
 import { Price } from "../../atoms/Price";
 import { Badge } from "../../atoms/Badge";
 import { Button } from "../../atoms/Button";
 import { Icon } from "../../atoms/Icon";
+
+import {
+    CartQuantitySelector,
+} from "../CartQuantitySelector";
 
 import styles from "./ProductCard.module.css";
 
@@ -16,25 +30,59 @@ interface ProductCardProps {
     view?: CatalogView;
 }
 
-// Presenta la información comercial del producto.
-//
-// Reutiliza el mismo contenido para las vistas de cuadrícula
-// y listado, modificando únicamente su distribución visual.
-//
-// Mantiene independientes la navegación al detalle y la
-// acción de agregar el producto al carrito.
+// Presenta el producto y conecta sus acciones comerciales
+// con el OrderForm compartido de la aplicación.
 
 export function ProductCard({
     product,
     view = "grid",
 }: ProductCardProps) {
     const location = useLocation();
+    const navigate = useNavigate();
+
+    const {
+        orderFormId,
+        orderForm,
+        isLoading,
+        isMutating,
+        hasLoadError,
+        addItem,
+        setQuantity,
+    } = useCart();
 
     const catalogReturnTo =
         location.pathname === "/" ||
             location.pathname === "/s"
             ? `${location.pathname}${location.search}`
             : undefined;
+
+    const returnState = catalogReturnTo
+        ? { catalogReturnTo }
+        : undefined;
+
+    const detailPath =
+        `/producto/${product.id}`;
+
+    const skuId =
+        product.defaultSkuId ??
+        (
+            product.skuCount === 1
+                ? orderForm?.items.find(
+                    (item) =>
+                        item.productId === product.id,
+                )?.skuId
+                : undefined
+        );
+
+    const cartItem = orderForm?.items.find(
+        (item) => item.skuId === skuId,
+    );
+
+    const disabled =
+        isLoading ||
+        isMutating ||
+        (hasLoadError && !orderForm);
+
     return (
         <article
             className={[
@@ -42,13 +90,9 @@ export function ProductCard({
                 view === "list" ? styles.list : "",
             ].filter(Boolean).join(" ")}
         >
-            <Link
-                to={`/producto/${product.id}`}
-                state={
-                    catalogReturnTo
-                        ? { catalogReturnTo }
-                        : undefined
-                }
+            <CartLink
+                to={detailPath}
+                state={returnState}
                 className={styles.link}
             >
                 <ProductImage
@@ -92,17 +136,52 @@ export function ProductCard({
                         </Badge>
                     )}
                 </div>
-            </Link>
+            </CartLink>
 
             <div className={styles.actions}>
-                {/* Se habilitará al integrar el carrito. */}
-                <Button fullWidth disabled>
-                    <Icon name="plus" size={16} />
+                {cartItem ? (
+                    <CartQuantitySelector
+                        item={cartItem}
+                        messages={orderForm?.messages ?? []}
+                        label={`Cantidad de ${product.name}`}
+                        disabled={disabled}
+                        onQuantityChange={(quantity) => {
+                            void setQuantity(
+                                cartItem.skuId,
+                                quantity,
+                            );
+                        }}
+                    />
+                ) : (
+                    <Button
+                        fullWidth
+                        disabled={
+                            !product.available ||
+                            disabled
+                        }
+                        onClick={() => {
+                            if (skuId) {
+                                void addItem(skuId, 1);
+                            } else {
+                                void navigate(
+                                    withOrderFormId(
+                                        detailPath,
+                                        orderFormId,
+                                    ),
+                                    { state: returnState },
+                                );
+                            }
+                        }}
+                    >
+                        <Icon name="plus" size={16} />
 
-                    {product.available
-                        ? "Agregar al carrito"
-                        : "Producto agotado"}
-                </Button>
+                        {!product.available
+                            ? "Producto agotado"
+                            : skuId
+                                ? "Agregar al carrito"
+                                : "Elegir opciones"}
+                    </Button>
+                )}
             </div>
         </article>
     );
