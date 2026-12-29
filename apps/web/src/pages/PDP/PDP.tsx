@@ -25,6 +25,10 @@ import {
 import { useProductDetail } from "../../hooks/useProductDetail";
 import { useSkuSelection } from "../../hooks/useSkuSelection";
 
+import {
+    RecommendationShelf,
+} from "../../components/organisms/RecommendationShelf";
+
 import styles from "./PDP.module.css";
 
 function getReturnPath(state: unknown): string {
@@ -89,6 +93,11 @@ function ProductContent({
                     selection={selection}
                 />
             </div>
+
+            <RecommendationShelf
+                placement="pdp"
+                productId={product.id}
+            />
 
             <ProductSpecifications product={product} />
         </>

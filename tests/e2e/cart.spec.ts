@@ -260,7 +260,9 @@ test.describe("Shopping cart", () => {
         ]);
 
         await expect(
-            miniCart(page).getByRole("listitem"),
+            miniCart(page).getByRole("list", {
+                name: "Productos del carrito",
+            }).getByRole("listitem"),
         ).toHaveCount(2);
     });
 
@@ -712,11 +714,35 @@ test.describe("Shopping cart", () => {
             name: "Seguir comprando",
         })).toBeInViewport();
 
+        const orderFormId = new URL(
+            page.url(),
+        ).searchParams.get("orderFormId");
+
+        expect(orderFormId).not.toBeNull();
+
+        const recommendationResponse = await page.request.get(
+            `/api/recommendations?orderFormId=${orderFormId}`,
+        );
+
+        expect(recommendationResponse.ok()).toBe(true);
+
+        const recommendationData = await recommendationResponse.json() as {
+            recommendations: unknown[];
+        };
+
+        const complementaryProducts = dialog.getByRole("list", {
+            name: "Productos complementarios",
+        });
+
         await expect(
-            dialog.getByRole("region", {
-                name: "Recomendaciones",
-            }),
-        ).toBeVisible();
+            dialog.getByText("Cargando recomendaciones"),
+        ).toHaveCount(0);
+
+        if (recommendationData.recommendations.length > 0) {
+            await expect(complementaryProducts).toBeVisible();
+        } else {
+            await expect(complementaryProducts).toHaveCount(0);
+        }
     });
 
     test("has no WCAG A or AA violations in empty and populated cart states", async ({ page }) => {
