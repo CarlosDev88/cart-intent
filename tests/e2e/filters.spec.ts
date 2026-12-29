@@ -521,12 +521,14 @@ test.describe("Catalog filters", () => {
 
             await started;
 
-            // Cambiamos el filtro mientras la primera
-            // consulta permanece retenida.
-        // Desmarcamos el departamento actual antes de cambiar.
-        // El backend limita los departamentos según la categoría.
+            // Limpiamos el filtro mediante el control disponible,
+            // mientras la primera respuesta permanece retenida.
 
-        await selectOption(page, department, first);
+            const panel = await openFilters(page);
+
+            await panel.getByText("Limpiar filtros", {
+                exact: true,
+            }).click();
 
         await expect.poll(() =>
             new URL(page.url()).searchParams.has("dept"),

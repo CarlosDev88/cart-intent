@@ -28,6 +28,9 @@ import styles from "./ProductCard.module.css";
 interface ProductCardProps {
     product: ProductSummary;
     view?: CatalogView;
+    compact?: boolean;
+    returnTo?: string;
+    onDismiss?: () => void;
 }
 
 // Presenta el producto y conecta sus acciones comerciales
@@ -36,6 +39,9 @@ interface ProductCardProps {
 export function ProductCard({
     product,
     view = "grid",
+    compact = false,
+    returnTo,
+    onDismiss,
 }: ProductCardProps) {
     const location = useLocation();
     const navigate = useNavigate();
@@ -51,10 +57,13 @@ export function ProductCard({
     } = useCart();
 
     const catalogReturnTo =
-        location.pathname === "/" ||
-            location.pathname === "/s"
-            ? `${location.pathname}${location.search}`
-            : undefined;
+        returnTo ??
+        (
+            location.pathname === "/" ||
+                location.pathname === "/s"
+                ? `${location.pathname}${location.search}`
+                : undefined
+        );
 
     const returnState = catalogReturnTo
         ? { catalogReturnTo }
@@ -88,11 +97,13 @@ export function ProductCard({
             className={[
                 styles.card,
                 view === "list" ? styles.list : "",
+                compact ? styles.compact : "",
             ].filter(Boolean).join(" ")}
         >
             <CartLink
                 to={detailPath}
                 state={returnState}
+                onClick={onDismiss}
                 className={styles.link}
             >
                 <ProductImage
@@ -161,8 +172,14 @@ export function ProductCard({
                         }
                         onClick={() => {
                             if (skuId) {
-                                void addItem(skuId, 1);
+                                void addItem(skuId, 1).then((success) => {
+                                    if (success) {
+                                        onDismiss?.();
+                                    }
+                                });
                             } else {
+                                onDismiss?.();
+
                                 void navigate(
                                     withOrderFormId(
                                         detailPath,

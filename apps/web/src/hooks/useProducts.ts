@@ -6,39 +6,69 @@ import {
 import type {
     FilterQuery,
     ProductSort,
+    ProductListResponse,
+    SearchResponse,
 } from "@cart-intent/shared";
 
-import { catalogService } from "../services/catalog.service";
-import { catalogKeys } from "../queries/catalog.keys";
+import {
+    catalogService,
+} from "../services/catalog.service";
 
-// Gestiona las consultas del catálogo según la página,
-// los filtros y el ordenamiento seleccionados.
+import {
+    searchService,
+} from "../services/search.service";
+
+import { catalogKeys } from "../queries/catalog.keys";
+import { searchKeys } from "../queries/search.keys";
+
+// Centraliza las consultas de productos.
 //
-// Conservamos temporalmente los datos anteriores mientras
-// se resuelve la nueva consulta.
+// Sin término de búsqueda consultamos el catálogo.
+// Con término de búsqueda utilizamos el motor híbrido.
 //
-// La PLP muestra un estado de carga para evitar presentar
-// productos correspondientes a una selección anterior.
+// Ambos servicios comparten los filtros, el ordenamiento
+// y la paginación, pero mantienen cachés independientes.
+//
+// AbortSignal permite cancelar solicitudes obsoletas
+// al cambiar el contexto de la consulta.
 
 export function useProducts(
     page: number,
     filters: FilterQuery = {},
     sort: ProductSort = "default",
+    query = "",
 ) {
-    return useQuery({
-        queryKey: catalogKeys.list(
-            page,
-            filters,
-            sort,
-        ),
+    const isSearch = query.length > 0;
 
-        queryFn: ({ signal }) =>
-            catalogService.getProducts(
+    return useQuery<ProductListResponse | SearchResponse>({
+        queryKey: isSearch
+            ? searchKeys.list(
+                query,
                 page,
-                signal,
+                filters,
+                sort,
+            )
+            : catalogKeys.list(
+                page,
                 filters,
                 sort,
             ),
+
+        queryFn: ({ signal }) =>
+            isSearch
+                ? searchService.search(
+                    query,
+                    page,
+                    signal,
+                    filters,
+                    sort,
+                )
+                : catalogService.getProducts(
+                    page,
+                    signal,
+                    filters,
+                    sort,
+                ),
 
         placeholderData: keepPreviousData,
     });

@@ -219,8 +219,13 @@ export async function selectVariant(
     page: Page,
     sku: Sku,
 ) {
-    const color = sku.attributes.color?.[0];
-    const size = sku.attributes.size?.[0];
+    // Esperamos la informacion del producto antes de
+    // consultar los controles de seleccion de variantes.
+
+    await expect(productInformation(page)).toBeVisible();
+
+    const color = sku.attributes.color?.[0]?.trim();
+    const size = sku.attributes.size?.[0]?.trim();
 
     if (color) {
         const control = page.getByRole("button", {

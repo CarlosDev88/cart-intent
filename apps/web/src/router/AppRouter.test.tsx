@@ -1,3 +1,4 @@
+import { searchService } from "../services/search.service";
 import { CartProvider } from "../contexts/CartProvider";
 import { vi as detailRouteVi } from "vitest";
 import { catalogService as detailCatalogService } from "../services/catalog.service";
@@ -79,14 +80,35 @@ describe("Application router", () => {
         ).toBeInTheDocument();
     });
 
-    it("renders the listing on the search route", () => {
+    it("renders the listing on the search route", async () => {
+        const search = vi.spyOn(
+            searchService,
+            "search",
+        ).mockResolvedValue({
+            ...createProductPage(2),
+            searchMode: "hybrid",
+            matchMode: "strict",
+        });
+
         renderRoute("/s?q=arroz&page=2");
 
         expect(
             screen.getByRole("heading", {
-                name: "Todos los productos",
+                name: "Resultados para “arroz”",
             }),
         ).toBeInTheDocument();
+
+        await screen.findByRole("list", {
+            name: "Listado de productos",
+        });
+
+        expect(search).toHaveBeenCalledWith(
+            "arroz",
+            2,
+            expect.anything(),
+            {},
+            "default",
+        );
     });
 
     it("renders the product detail route", async () => {
@@ -169,3 +191,4 @@ describe("Application router", () => {
         }
     });
 });
+

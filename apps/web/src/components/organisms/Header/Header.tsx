@@ -1,16 +1,16 @@
 import { BrandLogo } from "../../molecules/BrandLogo";
-import { SearchBar } from "../../molecules/SearchBar";
 import { DepartmentNavigation } from "../../molecules/DepartmentNavigation";
 import { CartButton } from "../../molecules/CartButton";
 
+import {
+    SearchAutocomplete,
+} from "../SearchAutocomplete";
+
 import { useDepartments } from "../../../hooks/useDepartments";
 import { useCart } from "../../../hooks/useCart";
+import { useCatalogSearch } from "../../../hooks/useCatalogSearch";
 
 import styles from "./Header.module.css";
-
-function ignoreInteraction(): void {
-    // Buscador pendiente de integración.
-}
 
 export function Header() {
     const { departments } = useDepartments();
@@ -21,6 +21,13 @@ export function Header() {
         openCart,
     } = useCart();
 
+    const {
+        query,
+        searchKey,
+        submitSearch,
+        clearSearch,
+    } = useCatalogSearch();
+
     return (
         <header className={styles.header}>
             <div className={`container ${styles.content}`}>
@@ -29,12 +36,11 @@ export function Header() {
                 </div>
 
                 <div className={styles.search}>
-                    <SearchBar
-                        value=""
-                        onValueChange={ignoreInteraction}
-                        onSearch={ignoreInteraction}
-                        onClear={ignoreInteraction}
-                        disabled
+                    <SearchAutocomplete
+                        key={searchKey}
+                        query={query}
+                        onSearch={submitSearch}
+                        onClear={clearSearch}
                     />
                 </div>
 
