@@ -1,0 +1,1 @@
+export { DepartmentNavigation } from "./DepartmentNavigation";

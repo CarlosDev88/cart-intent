@@ -26,3 +26,13 @@
 .input::-webkit-search-cancel-button {
     appearance: none;
 }
+
+/* Unificamos el fondo del buscador deshabilitado. */
+
+.searchBar:has(.input:disabled) {
+    background: var(--color-surface-muted);
+}
+
+.searchBar .input:disabled {
+    background: transparent;
+}

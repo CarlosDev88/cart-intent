@@ -7,7 +7,6 @@ export function BrandLogo() {
         <Link
             to="/"
             className={styles.brand}
-            aria-label="CartIntent, inicio"
         >
             <span className={styles.name}>
                 CartIntent

@@ -27,8 +27,10 @@ describe("BrandLogo", () => {
 
         expect(
             screen.getByRole("link", {
-                name: "CartIntent, inicio",
+                name: /CartIntent.*MARKET.*DEMO/,
             }),
         ).toHaveAttribute("href", "/");
     });
 });
+
+
