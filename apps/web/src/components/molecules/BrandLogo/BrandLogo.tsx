@@ -1,10 +1,11 @@
-import { Link } from "react-router-dom";
+import { CartLink } from "../../atoms/CartLink";
+
 
 import styles from "./BrandLogo.module.css";
 
 export function BrandLogo() {
     return (
-        <Link
+        <CartLink
             to="/"
             className={styles.brand}
         >
@@ -15,6 +16,6 @@ export function BrandLogo() {
             <span className={styles.subtitle}>
                 MARKET · DEMO
             </span>
-        </Link>
+        </CartLink>
     );
 }

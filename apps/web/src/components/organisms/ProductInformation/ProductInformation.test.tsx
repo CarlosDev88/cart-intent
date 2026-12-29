@@ -1,5 +1,6 @@
+import { renderWithCartContext as render } from "../../../test/renderWithCartContext";
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ProductDetail } from "@cart-intent/shared";
 
@@ -159,6 +160,6 @@ describe("ProductInformation", () => {
 
         expect(screen.getByRole("button", {
             name: "Agregar al carrito",
-        })).toBeDisabled();
+        })).toBeEnabled();
     });
 });

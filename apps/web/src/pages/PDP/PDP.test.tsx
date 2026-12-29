@@ -1,3 +1,4 @@
+import { CartProvider } from "../../contexts/CartProvider";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -62,28 +63,30 @@ function renderPage(
     return render(
         <MemoryRouter initialEntries={[{ pathname: path, state }]}>
             <QueryClientProvider client={client}>
-                <Routes>
-                    <Route
-                        path="/producto/:productId"
-                        element={<PDP />}
-                    />
+                <CartProvider>
+                    <Routes>
+                        <Route
+                            path="/producto/:productId"
+                            element={<PDP />}
+                        />
 
-                    <Route
-                        path="/"
-                        element={<h1>Catálogo</h1>}
-                    />
+                        <Route
+                            path="/"
+                            element={<h1>Catálogo</h1>}
+                        />
 
-                    <Route
-                        path="/s"
-                        element={<h1>Resultados</h1>}
-                    />
-                </Routes>
+                        <Route
+                            path="/s"
+                            element={<h1>Resultados</h1>}
+                        />
+                    </Routes>
 
-                <Link to={`/producto/${otherProductId}`}>
-                    Otro producto
-                </Link>
+                    <Link to={`/producto/${otherProductId}`}>
+                        Otro producto
+                    </Link>
 
-                <LocationProbe />
+                    <LocationProbe />
+                </CartProvider>
             </QueryClientProvider>
         </MemoryRouter>,
     );
