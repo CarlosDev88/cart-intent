@@ -1,0 +1,201 @@
+.shelf {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+    gap: var(--space-4);
+}
+
+/* Presentación en la PDP */
+
+.pdp {
+    padding-block: var(--space-6);
+    border-top: 1px solid var(--color-border);
+}
+
+/* Presentación compacta dentro del minicart */
+
+.minicart {
+    padding: var(--space-3);
+
+    background: var(--color-surface-muted);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+/* Encabezado */
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: var(--space-3);
+}
+
+.heading {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    min-width: 0;
+    gap: var(--space-1);
+}
+
+.title {
+    margin: 0;
+
+    color: var(--color-text);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+}
+
+.minicart .title {
+    font-size: var(--font-size-lg);
+}
+
+.description {
+    margin: 0;
+
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+/* Controles de navegación */
+
+.navigation {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+
+    gap: var(--space-2);
+}
+
+/* Carrusel horizontal nativo.
+   Mobile First: una tarjeta visible. */
+
+.list {
+    display: grid;
+
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+
+    gap: var(--space-3);
+
+    padding: var(--space-1);
+    margin: 0;
+
+    min-width: 0;
+
+    list-style: none;
+
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-1);
+}
+
+.list > li {
+    min-width: 0;
+
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+.list:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+/* Sin recomendaciones disponibles */
+
+.empty {
+    margin: 0;
+    padding-block: var(--space-3);
+
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+/* Tablet: tres tarjetas en la PDP */
+
+@media (min-width: 768px) {
+    .pdp .list {
+        grid-auto-columns: calc(
+            (100% - 2 * var(--space-3)) / 3
+        );
+    }
+}
+
+/* Escritorio: cuatro tarjetas en la PDP */
+
+@media (min-width: 1024px) {
+    .pdp .list {
+        grid-auto-columns: calc(
+            (100% - 3 * var(--space-3)) / 4
+        );
+    }
+}
+
+/* Escritorio amplio: cinco tarjetas en la PDP */
+
+@media (min-width: 1240px) {
+    .pdp .list {
+        grid-auto-columns: calc(
+            (100% - 4 * var(--space-3)) / 5
+        );
+    }
+}
+
+/* Minicart: una sola tarjeta visible en cualquier
+   resolución, independientemente de la PDP. */
+
+.minicart .list {
+    grid-auto-columns: 100%;
+}
+
+.list {
+    scrollbar-width: none;
+}
+
+.list::-webkit-scrollbar {
+    display: none;
+}
+
+/* Identidad visual del motor de recomendaciones */
+
+.shelf::before {
+    content: "✦ CartIntent · Recomendaciones contextuales";
+
+    display: block;
+    align-self: flex-start;
+
+    max-width: 100%;
+    padding: 6px 10px;
+
+    color: #075e47;
+    background: #e4f0e8;
+
+    border-radius: var(--radius-pill);
+
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.4;
+}
+
+/* Fondo diferenciado para los complementos del carrito */
+
+.minicart {
+    background: #f3f8f4;
+    border-color: #d7e4dc;
+}
+
+.pdp::before {
+    content: "✦ CartIntent";
+}
+
+.minicart::before {
+    content: "✦ CartIntent · Recomendaciones contextuales";
+}

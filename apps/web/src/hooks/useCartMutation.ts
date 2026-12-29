@@ -14,6 +14,10 @@ import { cartService } from "../services/cart.service";
 import { cartKeys } from "../queries/cart.keys";
 
 import {
+    recommendationKeys,
+} from "../queries/recommendation.keys";
+
+import {
     applyOptimisticQuantity,
     type CartItemSeed,
 } from "../utils/cartOptimistic";
@@ -36,6 +40,9 @@ interface UseCartMutationOptions {
 //
 // El resultado confirmado reemplaza siempre los datos
 // optimistas para mantener coherencia con el servidor.
+//
+// Las recomendaciones se recalculan únicamente después
+// de confirmar los cambios comerciales del carrito.
 
 export function useCartMutation({
     onCreated,
@@ -67,6 +74,18 @@ export function useCartMutation({
 
             let currentId = orderFormId;
 
+            // Cancelamos las recomendaciones que todavía
+            // pertenecen al contexto comercial anterior.
+            //
+            // Esto incluye las recomendaciones de una PDP
+            // cuando todavía no se ha creado el carrito.
+
+            await queryClient.cancelQueries({
+                queryKey: recommendationKeys.forCart(
+                    orderFormId,
+                ),
+            });
+
             // Creamos el carrito únicamente cuando
             // todavía no existe un OrderForm.
 
@@ -89,19 +108,33 @@ export function useCartMutation({
 
             const queryKey = cartKeys.detail(activeId);
 
+            const recommendationKey =
+                recommendationKeys.forCart(activeId);
+
             // Cancelamos consultas anteriores para evitar
             // sobrescribir las modificaciones optimistas.
+            //
+            // También evitamos utilizar recomendaciones
+            // calculadas con cantidades anteriores.
 
-            await queryClient.cancelQueries({
-                queryKey,
-                exact: true,
-            });
+            await Promise.all([
+                queryClient.cancelQueries({
+                    queryKey,
+                    exact: true,
+                }),
+
+                queryClient.cancelQueries({
+                    queryKey: recommendationKey,
+                }),
+            ]);
 
             // Recuperamos el estado anterior.
             // Si no existe en caché, consultamos el backend.
 
             const previous: OrderForm =
-                queryClient.getQueryData<OrderForm>(queryKey) ??
+                queryClient.getQueryData<OrderForm>(
+                    queryKey,
+                ) ??
                 await cartService.getById(activeId);
 
             // Actualizamos inmediatamente las cantidades
@@ -136,6 +169,20 @@ export function useCartMutation({
                     confirmed,
                 );
 
+                // Recalculamos las recomendaciones activas
+                // después de confirmar la modificación.
+                //
+                // Las consultas inactivas quedan invalidadas
+                // hasta que vuelvan a habilitarse.
+                //
+                // Esto mantiene sincronizadas las sugerencias
+                // de la PDP y del minicart.
+
+                void queryClient.invalidateQueries({
+                    queryKey: recommendationKey,
+                    refetchType: "active",
+                });
+
                 return confirmed;
             } catch (error) {
                 // Rollback: restauramos exactamente
@@ -146,14 +193,17 @@ export function useCartMutation({
                     previous,
                 );
 
-                // Marcamos los datos como obsoletos
-                // para reconciliarlos posteriormente.
+                // Marcamos los datos del carrito como
+                // obsoletos para reconciliarlos después.
 
                 void queryClient.invalidateQueries({
                     queryKey,
                     exact: true,
                     refetchType: "none",
                 });
+
+                // No reemplazamos las recomendaciones
+                // confirmadas por resultados optimistas.
 
                 throw error;
             }

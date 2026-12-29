@@ -12,11 +12,17 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 
 import {
+    QueryClient,
+    QueryClientProvider,
+} from "@tanstack/react-query";
+
+import {
     afterEach,
     beforeEach,
     describe,
     expect,
     it,
+    vi,
 } from "vitest";
 
 import { MiniCart } from "./MiniCart";
@@ -37,6 +43,20 @@ import {
 import {
     createCartContext,
 } from "../../../test/fixtures/cart-context.fixture";
+
+import {
+    createRecommendationResponse,
+    createEmptyRecommendations,
+} from "../../../test/fixtures/recommendation.fixture";
+
+import {
+    recommendationService,
+} from "../../../services/recommendation.service";
+
+// Cada prueba utiliza una caché independiente para evitar
+// compartir datos del carrito o las recomendaciones.
+
+const clients: QueryClient[] = [];
 
 // jsdom no reproduce completamente el comportamiento
 // modal nativo del navegador. Simulamos solo su apertura
@@ -70,10 +90,25 @@ beforeEach(() => {
             this.removeAttribute("open");
         },
     });
+
+    // Evitamos peticiones HTTP reales.
+    // Cada prueba puede configurar sus propias recomendaciones.
+
+    vi.spyOn(
+        recommendationService,
+        "getRecommendations",
+    ).mockResolvedValue(
+        createEmptyRecommendations(),
+    );
 });
 
 afterEach(() => {
     cleanup();
+
+    clients.forEach((client) => client.clear());
+    clients.length = 0;
+
+    vi.restoreAllMocks();
 
     if (originalShowModal) {
         Object.defineProperty(
@@ -105,13 +140,31 @@ function setup(
         ...overrides,
     });
 
+    const client = new QueryClient({
+        defaultOptions: {
+            queries: {
+                retry: false,
+                retryDelay: 0,
+                gcTime: Infinity,
+            },
+
+            mutations: {
+                retry: false,
+            },
+        },
+    });
+
+    clients.push(client);
+
     const result = render(
         <MemoryRouter
             initialEntries={[`/?orderFormId=${orderFormId}`]}
         >
-            <CartContext.Provider value={context}>
-                <MiniCart recommendations={recommendations} />
-            </CartContext.Provider>
+            <QueryClientProvider client={client}>
+                <CartContext.Provider value={context}>
+                    <MiniCart recommendations={recommendations} />
+                </CartContext.Provider>
+            </QueryClientProvider>
         </MemoryRouter>,
     );
 
@@ -318,12 +371,23 @@ describe("MiniCart", () => {
         ).toBeInTheDocument();
     });
 
-    it("reserves a recommendations section for a populated cart", () => {
+    it("renders contextual recommendations for a populated cart", async () => {
+        vi.mocked(
+            recommendationService.getRecommendations,
+        ).mockResolvedValue(
+            createRecommendationResponse(),
+        );
+
         setup({
             orderFormId,
+
             orderForm: createOrderForm({
                 items: [createCartItem()],
             }),
+        });
+
+        const list = await screen.findByRole("list", {
+            name: "Productos complementarios",
         });
 
         const section = screen.getByRole("region", {
@@ -331,15 +395,31 @@ describe("MiniCart", () => {
         });
 
         expect(
-            within(section).getByText(
-                "Recomendaciones próximamente.",
-            ),
+            within(section).getByRole("heading", {
+                name: "Completa tu compra",
+            }),
         ).toBeInTheDocument();
+
+        expect(
+            within(list).getByRole("heading", {
+                name: "Leche entera 900 ml",
+            }),
+        ).toBeInTheDocument();
+
+        expect(
+            recommendationService.getRecommendations,
+        ).toHaveBeenCalledWith(
+            expect.objectContaining({
+                orderFormId,
+            }),
+            expect.any(AbortSignal),
+        );
     });
 
     it("supports injecting recommendation content", () => {
         setup({
             orderFormId,
+
             orderForm: createOrderForm({
                 items: [createCartItem()],
             }),
@@ -349,9 +429,12 @@ describe("MiniCart", () => {
             screen.getByText("Producto complementario"),
         ).toBeInTheDocument();
 
+        // El contenido personalizado reemplaza el shelf.
+        // No deben ejecutarse consultas adicionales.
+
         expect(
-            screen.queryByText("Recomendaciones próximamente."),
-        ).not.toBeInTheDocument();
+            recommendationService.getRecommendations,
+        ).not.toHaveBeenCalled();
     });
 
     it.each([

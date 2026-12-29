@@ -13,6 +13,10 @@ import { FeedbackMessage } from "../../molecules/FeedbackMessage";
 
 import { useCart } from "../../../hooks/useCart";
 
+import {
+    RecommendationShelf,
+} from "../RecommendationShelf";
+
 import styles from "./MiniCart.module.css";
 
 interface MiniCartProps {
@@ -193,21 +197,9 @@ export function MiniCart({
                             ))}
                         </ul>
 
-                        {/* Espacio reservado para el motor
-                            de recomendaciones contextuales. */}
-
-                        <section
-                            className={styles.recommendations}
-                            aria-label="Recomendaciones"
-                        >
-                            <h3>Completa tu compra</h3>
-
-                            {recommendations ?? (
-                                <p className={styles.pending}>
-                                    Recomendaciones próximamente.
-                                </p>
-                            )}
-                        </section>
+                        {recommendations ?? (
+                            <RecommendationShelf placement="minicart" />
+                        )}
                     </>
                 )}
             </div>
