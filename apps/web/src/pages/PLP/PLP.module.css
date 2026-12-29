@@ -125,3 +125,7 @@
         margin-inline-start: auto;
     }
 }
+
+.header h1 {
+    overflow-wrap: anywhere;
+}

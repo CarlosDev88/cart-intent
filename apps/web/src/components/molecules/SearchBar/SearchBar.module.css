@@ -36,3 +36,17 @@
 .searchBar .input:disabled {
     background: transparent;
 }
+
+/* Un único borde cuando el campo tiene el foco. */
+
+.searchBar:has(.input:focus) {
+    border-color: var(--color-primary);
+
+    outline: none;
+    box-shadow: 0 0 0 1px var(--color-primary);
+}
+
+.searchBar .input:focus {
+    outline: none;
+    box-shadow: none;
+}
